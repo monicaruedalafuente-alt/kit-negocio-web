@@ -46,7 +46,20 @@ export type ResenasConfig = {
   mostrar: boolean; titulo: string; texto: string; urlDejarResena: string; textoBotonResena: string;
   perfiles: PerfilResenas[]; lista: ResenaItem[];
 };
-export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'enlaces' | 'resenas'> & {
+// Robledo Online: secciones de la portada
+export type TextosSeccion = { titulo: string; texto: string; nota: string; textoBoton: string };
+export type ClaveSeccion = 'documentales' | 'descubre' | 'directorio' | 'agenda' | 'colabora';
+export type Documental = { titulo: string; resumen: string; duracion: string; fecha: string; imagen: string; alt: string; urlVideo: string; destacado: boolean };
+export type TarjetaDescubre = { orden: number; titulo: string; descripcion: string; icono: string; imagen: string; alt: string; enlace: string };
+export type FichaDirectorio = { nombre: string; tipo: string; descripcion: string; conLocal: boolean; telefono: string; web: string; instagram: string; imagen: string; alt: string };
+export type Evento = { titulo: string; fecha: string; lugar: string; organiza: string; descripcion: string; enlace: string };
+
+export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'enlaces' | 'resenas' | 'textos' | 'documentales' | 'descubre' | 'directorio' | 'agenda'> & {
+  textos: Record<ClaveSeccion, TextosSeccion>;
+  documentales: Documental[];
+  descubre: TarjetaDescubre[];
+  directorio: FichaDirectorio[];
+  agenda: Evento[];
   blog: Omit<typeof datos.blog, 'entradas'> & { entradas: Entrada[] };
   catalogo: { mostrar: boolean; titulo: string; introduccion: string; textoBoton: string; tienda: boolean; textoBotonPago: string; categorias: Categoria[]; productos: Producto[] };
   secciones: Seccion[];
@@ -55,12 +68,13 @@ export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'en
   resenas: ResenasConfig;
 };
 
-const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', '404']);
+const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', '404']);
 
 export const temas: Record<string, { principal: string; oscuro: string; suave: string }> = {
   verde: { principal: '#2f842b', oscuro: '#1b3a1a', suave: '#f0f7ec' },
   azul: { principal: '#1f6fb2', oscuro: '#12304d', suave: '#eaf3fb' },
   terracota: { principal: '#b5532f', oscuro: '#4a2214', suave: '#fbf0ea' },
+  robledo: { principal: '#344B3C', oscuro: '#20231F', suave: '#EAE3D5' },
 };
 
 export const estilos = ['clasico', 'moderno', 'editorial'];
@@ -115,8 +129,67 @@ const consulta = `{
     mostrar, titulo, bio, "imagen": imagen.asset->url, "alt": imagen.alt,
     botones[]{etiqueta, url, destacado},
     mostrarWhatsapp, mostrarUltimasEntradas, mostrarRedes, noindex
-  }
+  },
+  "textos": *[_type == "textosSeccion" && _id in ["textos-documentales", "textos-descubre", "textos-directorio", "textos-agenda", "textos-colabora"]]{_id, titulo, texto, nota, textoBoton},
+  "documentales": *[_type == "documental" && defined(titulo)] | order(fecha desc){titulo, resumen, duracion, fecha, "imagen": imagen.asset->url, "alt": imagen.alt, urlVideo, destacado},
+  "descubre": *[_type == "tarjetaDescubre" && defined(titulo)] | order(orden asc){orden, titulo, descripcion, icono, "imagen": imagen.asset->url, "alt": imagen.alt, enlace},
+  "directorio": *[_type == "fichaDirectorio" && autorizado == true && defined(nombre)] | order(nombre asc){nombre, tipo, descripcion, conLocal, telefono, web, instagram, "imagen": imagen.asset->url, "alt": imagen.alt},
+  "agenda": *[_type == "evento" && defined(titulo) && defined(fecha)] | order(fecha asc){titulo, fecha, lugar, organiza, descripcion, enlace}
 }`;
+
+// Robledo Online: rellena lo que falte en cada sección para que la web nunca se rompa
+const s = (v: unknown) => (typeof v === 'string' ? v : '');
+const enlaceValido = (u: unknown) => (typeof u === 'string' && /^(\/|https:\/\/)/.test(u.trim()) ? u.trim() : '');
+
+function normalizarTextos(lista: any[]): Record<ClaveSeccion, TextosSeccion> {
+  const base = datos.textos as Record<ClaveSeccion, TextosSeccion>;
+  const salida = { ...base };
+  for (const t of lista ?? []) {
+    const clave = String(t?._id ?? '').replace(/^drafts\./, '').replace(/^textos-/, '') as ClaveSeccion;
+    if (!(clave in base)) continue;
+    // Un campo vacío en el panel significa «no mostrar»; solo se usa el de ejemplo si el campo no existe
+    salida[clave] = {
+      titulo: t.titulo ?? base[clave].titulo,
+      texto: t.texto ?? '',
+      nota: t.nota ?? '',
+      textoBoton: t.textoBoton ?? '',
+    };
+  }
+  return salida;
+}
+
+const normalizarDocumental = (x: any): Documental => ({
+  titulo: s(x.titulo), resumen: s(x.resumen), duracion: s(x.duracion), fecha: s(x.fecha),
+  imagen: optimizada(x.imagen, 'w=600&auto=format'), alt: s(x.alt),
+  urlVideo: /^https:\/\//.test(s(x.urlVideo)) ? x.urlVideo : '', destacado: x.destacado === true,
+});
+const normalizarTarjeta = (x: any): TarjetaDescubre => ({
+  orden: typeof x.orden === 'number' ? x.orden : 1, titulo: s(x.titulo), descripcion: s(x.descripcion),
+  icono: s(x.icono) || 'patrimonio', imagen: optimizada(x.imagen, 'w=700&auto=format'), alt: s(x.alt), enlace: enlaceValido(x.enlace),
+});
+const normalizarFicha = (x: any): FichaDirectorio => ({
+  nombre: s(x.nombre), tipo: s(x.tipo), descripcion: s(x.descripcion), conLocal: x.conLocal === true,
+  telefono: s(x.telefono), web: enlaceValido(x.web), instagram: enlaceValido(x.instagram),
+  imagen: optimizada(x.imagen, 'w=400&h=400&fit=crop&auto=format'), alt: s(x.alt),
+});
+const normalizarEvento = (x: any): Evento => ({
+  titulo: s(x.titulo), fecha: s(x.fecha), lugar: s(x.lugar), organiza: s(x.organiza), descripcion: s(x.descripcion), enlace: enlaceValido(x.enlace),
+});
+
+// Documental destacado de la portada: el más reciente marcado como destacado (con vídeo)
+export function documentalDestacado(c: Contenido): Documental | undefined {
+  return [...c.documentales].sort((a, b) => b.fecha.localeCompare(a.fecha)).find((d) => d.destacado && d.urlVideo);
+}
+
+// Eventos desde hoy (la web se recompila al publicar en Netlify)
+export function proximosEventos(c: Contenido, cuantos = 3): Evento[] {
+  const hoy = new Date().toISOString().slice(0, 10);
+  return [...c.agenda].filter((e) => e.fecha.slice(0, 10) >= hoy).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, cuantos);
+}
+
+export const nombresTipoDirectorio: Record<string, string> = {
+  comercio: 'Comercio', hosteleria: 'Hostelería', profesional: 'Profesional', artesano: 'Artesanía', artista: 'Arte', asociacion: 'Asociación',
+};
 
 // Rellena lo que falte en una entrada para que la web nunca se rompa
 function normalizar(e: any, cuerpoHtml: string): Entrada {
@@ -269,6 +342,12 @@ async function desdeSanity(): Promise<Contenido> {
     secciones: (r.secciones ?? []).map((x: any) => ({ orden: x.orden ?? 1, lugar: x.lugar ?? 'antes-contacto', titulo: x.titulo ?? '', html: aHtml(x.contenido) })),
     paginas: (r.paginas ?? []).map(({ cuerpo, ...p }: any) => normalizarPagina(p, aHtml(cuerpo))),
     enlaces: normalizarEnlaces(r.enlaces),
+    textos: normalizarTextos(r.textos),
+    documentales: (r.documentales ?? []).map(normalizarDocumental),
+    // Si aún no hay tarjetas en el panel, se usan las tres de ejemplo
+    descubre: (r.descubre?.length ? r.descubre : datos.descubre).map(normalizarTarjeta),
+    directorio: (r.directorio ?? []).map(normalizarFicha),
+    agenda: (r.agenda ?? []).map(normalizarEvento),
   } as Contenido;
 }
 
@@ -282,6 +361,11 @@ function desdeArchivo(): Contenido {
     secciones: [],
     paginas: (datos.paginas ?? []).map(({ cuerpo, ...p }) => normalizarPagina(p, parrafosAHtml(cuerpo))),
     enlaces: normalizarEnlaces(datos.enlaces),
+    textos: normalizarTextos([]),
+    documentales: (datos.documentales as any[]).map(normalizarDocumental),
+    descubre: datos.descubre.map(normalizarTarjeta),
+    directorio: (datos.directorio as any[]).map(normalizarFicha),
+    agenda: (datos.agenda as any[]).map(normalizarEvento),
   };
 }
 

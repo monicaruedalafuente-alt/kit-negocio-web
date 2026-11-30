@@ -1,18 +1,48 @@
 ---
-import { getContenido, catalogoVisible, paginasMenu } from '../lib/contenido';
+import { getContenido } from '../lib/contenido';
 const c = await getContenido();
-const menuPaginas = paginasMenu(c);
+const { pathname } = Astro.url;
+const esInicio = pathname === '/';
+const [primera, ...resto] = c.negocio.nombre.split(' ');
+const enlaces = [
+  { url: '/', texto: 'Inicio' },
+  { url: '/#documentales', texto: 'Documentales' },
+  { url: '/#descubre', texto: 'Descubre Robledo' },
+  { url: '/directorio', texto: 'Directorio' },
+  { url: '/#agenda', texto: 'Agenda' },
+  { url: '/#colabora', texto: 'Colabora' },
+];
 ---
-<header>
-  <div class="contenedor">
-    <a class="marca" href="/">{c.negocio.nombre}</a>
-    <nav aria-label="Principal">
-      <a href="/#servicios">Servicios</a>
-      {catalogoVisible(c) && <a href="/catalogo">{c.catalogo.titulo}</a>}
-      {c.sobre.mostrar && <a href="/#sobre">Quiénes somos</a>}
-      {menuPaginas.map((p) => <a href={`/${p.slug}`}>{p.textoMenu || p.titulo}</a>)}
-      {c.blog.mostrar && <a href="/blog">Blog</a>}
-      <a href="/#contacto">Contacto</a>
+<header class:list={['rb-cabecera', { 'rb-cabecera-sobre': esInicio }]}>
+  <div class="rb-cabecera-dentro">
+    <a class="rb-marca" href="/">
+      <span class="rb-marca-nombre">{primera} <em>{resto.join(' ')}</em></span>
+      <span class="rb-marca-lema">Personas, historias y lugares que nos unen.</span>
+    </a>
+    <button class="rb-menu-boton" type="button" aria-expanded="false" aria-controls="rb-nav" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+    <nav id="rb-nav" class="rb-nav" aria-label="Principal">
+      {enlaces.map((e) => (
+        <a href={e.url} aria-current={e.url === pathname.replace(/\/$/, '') || (e.url === '/' && esInicio) ? 'page' : undefined}>{e.texto}</a>
+      ))}
     </nav>
   </div>
 </header>
+<script is:inline>
+  // Menú del móvil: sin JavaScript el menú se ve entero, debajo de la marca.
+  (() => {
+    const b = document.querySelector('.rb-menu-boton');
+    const n = document.getElementById('rb-nav');
+    if (!b || !n) return;
+    document.documentElement.classList.add('rb-js');
+    b.addEventListener('click', () => {
+      const abierto = b.getAttribute('aria-expanded') === 'true';
+      b.setAttribute('aria-expanded', String(!abierto));
+      n.classList.toggle('abierto', !abierto);
+    });
+    n.addEventListener('click', (e) => {
+      if (e.target.closest('a')) { b.setAttribute('aria-expanded', 'false'); n.classList.remove('abierto'); }
+    });
+  })();
+</script>

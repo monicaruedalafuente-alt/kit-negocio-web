@@ -1,53 +1,33 @@
 {
-  "_aviso": "NEGOCIO FICTICIO DE EJEMPLO. Todos los datos son inventados para el curso.",
-  "esEjemplo": true,
+  "esEjemplo": false,
   "negocio": {
-    "nombre": "Estudio Almendro",
-    "descripcion": "Diseño y mantenimiento de jardines y terrazas pequeñas en Madrid.",
-    "tipoNegocio": "HomeAndConstructionBusiness",
-    "telefono": "600 000 000",
-    "email": "hola@ejemplo.invalid",
-    "whatsapp": "34600000000",
-    "zona": "Madrid capital y zona norte",
-    "horario": "Lunes a viernes de 9:30 a 19:00",
+    "nombre": "Robledo Online",
+    "descripcion": "Medio digital independiente de Robledo de Chavela: documentales, directorio local, agenda, patrimonio, gente y naturaleza.",
+    "tipoNegocio": "LocalBusiness",
+    "telefono": "",
+    "email": "",
+    "whatsapp": "",
+    "zona": "Robledo de Chavela · Sierra Oeste de Madrid",
+    "horario": "",
     "instagram": "",
     "youtube": "",
     "tiktok": "",
     "facebook": "",
     "otraRedNombre": "",
     "otraRed": "",
-    "tema": "verde",
+    "tema": "robledo",
     "estilo": "clasico"
   },
   "portada": {
-    "titular": "Una terraza o un jardín que da gusto usar todo el año",
-    "presentacion": "Diseñamos y cuidamos espacios exteriores pequeños para viviendas y comunidades de vecinos. Te explicamos cada paso y el presupuesto antes de empezar.",
-    "textoBoton": "Pide presupuesto",
-    "imagen": "/img-portada.svg",
-    "alt": "Imagen de ejemplo"
+    "titular": "¿Qué secretos esconde *Robledo* de Chavela?",
+    "presentacion": "Historia, leyendas y un pasado fascinante en el corazón de la Sierra Oeste.",
+    "textoBoton": "Próximos documentales",
+    "imagen": "/img/sierra.svg",
+    "alt": "Ilustración provisional de la sierra al atardecer"
   },
-  "servicios": [
-    {
-      "orden": 1,
-      "nombre": "Diseño de terraza",
-      "descripcion": "Visita, propuesta de plantas y distribución, y lista de compra ajustada a tu presupuesto.",
-      "precio": "Desde 150 €"
-    },
-    {
-      "orden": 2,
-      "nombre": "Mantenimiento mensual",
-      "descripcion": "Poda, riego, abonado y revisión de plagas, con visita fija cada mes.",
-      "precio": "Desde 60 € al mes"
-    },
-    {
-      "orden": 3,
-      "nombre": "Jardines de comunidad",
-      "descripcion": "Plan de cuidado anual para zonas comunes, con informe de cada visita.",
-      "precio": "Solicita presupuesto"
-    }
-  ],
+  "servicios": [],
   "sobre": {
-    "mostrar": true,
+    "mostrar": false,
     "titulo": "Quiénes somos",
     "texto": "Somos un estudio pequeño de jardinería. Trabajamos en persona, vamos a ver tu espacio y proponemos solo lo que de verdad necesita.",
     "puntos": [
@@ -62,57 +42,12 @@
     "texto": "Valoraciones verificables en nuestros perfiles públicos.",
     "urlDejarResena": "",
     "textoBotonResena": "Dejar una reseña",
-    "perfiles": [
-      {
-        "plataforma": "Google Maps",
-        "nombrePersonalizado": "",
-        "url": "https://www.google.com/maps",
-        "nota": "4,9 / 5",
-        "total": "24 reseñas (ejemplo)"
-      },
-      {
-        "plataforma": "ProvenExpert",
-        "nombrePersonalizado": "",
-        "url": "https://www.provenexpert.com/es-es/",
-        "nota": "4,9 / 5",
-        "total": "Perfil verificado (ejemplo)"
-      }
-    ],
-    "lista": [
-      {
-        "autor": "Marta G. (ejemplo)",
-        "detalleAutor": "Diseño de terraza en Chamberí",
-        "estrellas": 5,
-        "texto": "Vinieron a medir la orientación, nos propusieron plantas que aguantan el sol de tarde y dejaron el riego automático instalado en un día.",
-        "fecha": "Octubre 2026",
-        "fuente": "Google Maps",
-        "fuentePersonalizada": "",
-        "urlFuente": ""
-      },
-      {
-        "autor": "Comunidad C/ Alcalá (ejemplo)",
-        "detalleAutor": "Mantenimiento mensual en Madrid",
-        "estrellas": 5,
-        "texto": "Puntuales cada mes y con informe claro de lo que podan o revisan en el jardín comunitario.",
-        "fecha": "Septiembre 2026",
-        "fuente": "ProvenExpert",
-        "fuentePersonalizada": "",
-        "urlFuente": ""
-      }
-    ]
+    "perfiles": [],
+    "lista": []
   },
-  "preguntas": [
-    {
-      "pregunta": "¿Hacéis visita previa?",
-      "respuesta": "Sí. Vamos a ver el espacio y después te enviamos el presupuesto por escrito."
-    },
-    {
-      "pregunta": "¿Qué zona cubrís?",
-      "respuesta": "Madrid capital y zona norte. Si estás fuera, escríbenos y lo valoramos."
-    }
-  ],
+  "preguntas": [],
   "contacto": {
-    "texto": "Cuéntanos qué necesitas y te respondemos en cuanto podamos.",
+    "texto": "¿Quieres aparecer en el directorio, proponer una historia o un evento, o colaborar con el proyecto? Escríbenos.",
     "mostrarFormulario": true
   },
   "newsletter": {
@@ -135,17 +70,25 @@
     "texto": "Elige el día, la duración y una hora libre. Te confirmamos la reserva enseguida.",
     "textoBoton": "Reservar",
     "consentimiento": "Acepto que guardéis mis datos para gestionar la reserva.",
-    "duraciones": [60],
+    "duraciones": [
+      60
+    ],
     "precioPorHora": 0,
     "horaInicio": "09:00",
     "horaFin": "18:00",
-    "dias": [1, 2, 3, 4, 5],
+    "dias": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
     "antelacionHoras": 24,
     "diasMaximos": 60
   },
   "buscadores": {
-    "titulo": "Jardinería y terrazas en Madrid | Estudio Almendro",
-    "descripcion": "Diseño y mantenimiento de terrazas y jardines pequeños en Madrid. Pide presupuesto sin compromiso.",
+    "titulo": "Robledo Online | Personas, historias y lugares de Robledo de Chavela",
+    "descripcion": "Documentales, directorio local, agenda, patrimonio y naturaleza de Robledo de Chavela, en la Sierra Oeste de Madrid. Un medio digital independiente.",
     "publicarLlmsTxt": true,
     "searchConsole": "",
     "ga4": "",
@@ -154,9 +97,9 @@
     "imagenCompartir": ""
   },
   "legal": {
-    "titular": "Nombre o razón social (ejemplo)",
-    "nif": "00000000X (ejemplo)",
-    "domicilio": "Calle Ejemplo 1, Madrid",
+    "titular": "[PENDIENTE: titular]",
+    "nif": "[PENDIENTE: NIF]",
+    "domicilio": "[PENDIENTE: domicilio]",
     "plazoConservacion": "durante el tiempo necesario para atender tu consulta",
     "tipoVenta": "fisica",
     "plazoEntrega": "3 a 5 días laborables (ejemplo)",
@@ -165,75 +108,10 @@
   "blog": {
     "mostrar": false,
     "titulo": "Blog",
-    "introduccion": "Consejos prácticos para cuidar tu terraza o tu jardín.",
+    "introduccion": "Historias de Robledo de Chavela.",
     "comentarios": false,
     "cusdisId": "",
-    "entradas": [
-      {
-        "slug": "que-plantas-aguantan-el-sol-de-madrid",
-        "titulo": "Qué plantas aguantan el sol de Madrid en una terraza",
-        "fecha": "2026-09-15",
-        "categoria": "Terrazas",
-        "resumen": "Cinco plantas resistentes al calor y al viento, y cómo regarlas sin pasarte.",
-        "respuestaDirecta": "En una terraza al sur en Madrid funcionan mejor las plantas mediterráneas en macetas grandes de al menos 30 litros (romero, lavanda, adelfa o olivo enano), regando a primera o última hora solo cuando el sustrato esté seco a un dedo de profundidad.",
-        "imagen": "/img-portada.svg",
-        "alt": "Imagen de ejemplo",
-        "galeria": [],
-        "autor": "Estudio Almendro",
-        "autorRol": "Especialistas en jardinería y terrazas en Madrid",
-        "actualizada": "2026-10-01",
-        "etiquetas": [
-          "terrazas",
-          "plantas",
-          "sol"
-        ],
-        "faqs": [
-          {
-            "pregunta": "¿Qué planta resiste mejor el sol directo en Madrid?",
-            "respuesta": "El romero y la lavanda aguantan bien el sol y el viento, siempre que estén en macetas grandes."
-          },
-          {
-            "pregunta": "¿Cada cuánto hay que regar una terraza orientada al sur?",
-            "respuesta": "En verano, a primera o última hora y cuando la tierra esté seca a un dedo de profundidad."
-          }
-        ],
-        "comentarios": "heredar",
-        "seoTitulo": "",
-        "seoDescripcion": "",
-        "noindex": false,
-        "cuerpo": [
-          "En una terraza orientada al sur, el problema no es solo el sol: es el calor que acumula el suelo y el viento.",
-          "Las plantas aromáticas, como el romero o la lavanda, aguantan bien. Elige macetas grandes: se secan más despacio.",
-          "Riega a primera o última hora y comprueba la tierra con el dedo antes de volver a regar."
-        ]
-      },
-      {
-        "slug": "cuando-podar-en-otono",
-        "titulo": "Cuándo podar en otoño (y cuándo esperar)",
-        "fecha": "2026-10-05",
-        "categoria": "Mantenimiento",
-        "resumen": "No todo se poda ahora: una guía corta para no cortar a destiempo.",
-        "respuestaDirecta": "En otoño solo conviene retirar ramas secas, enfermas o dañadas. La poda de formación y de arbustos que florecen en primavera debe esperar al final del invierno para no eliminar las yemas florales ni exponer los cortes a las heladas.",
-        "imagen": "",
-        "alt": "",
-        "galeria": [],
-        "autor": "",
-        "autorRol": "",
-        "actualizada": "",
-        "etiquetas": [
-          "poda"
-        ],
-        "faqs": [],
-        "comentarios": "heredar",
-        "seoTitulo": "",
-        "seoDescripcion": "",
-        "noindex": false,
-        "cuerpo": [
-          "Muchas plantas florecen sobre la madera del año anterior; si podas ahora, pierdes la flor de primavera.",
-          "Retira solo lo seco o enfermo y deja la poda de formación para el final del invierno."
-        ]
-      }
-    ]
+    "entradas": []
   },
   "catalogo": {
     "mostrar": false,
@@ -242,112 +120,20 @@
     "textoBoton": "Consultar",
     "tienda": false,
     "textoBotonPago": "Comprar",
-    "categorias": [
-      {
-        "slug": "plantas",
-        "nombre": "Plantas",
-        "descripcion": "Plantas resistentes para terraza y jardín.",
-        "orden": 1,
-        "imagen": "",
-        "alt": ""
-      },
-      {
-        "slug": "macetas",
-        "nombre": "Macetas y jardineras",
-        "descripcion": "Recipientes grandes que retienen la humedad.",
-        "orden": 2,
-        "imagen": "",
-        "alt": ""
-      }
-    ],
-    "productos": [
-      {
-        "slug": "romero-en-maceta",
-        "nombre": "Romero en maceta",
-        "categoria": "plantas",
-        "resumen": "Aromática resistente al sol y al viento.",
-        "imagen": "/img-portada.svg",
-        "alt": "Imagen de ejemplo",
-        "precio": 12,
-        "precioTexto": "",
-        "disponible": true,
-        "destacado": true,
-        "orden": 1,
-        "creado": "2026-10-01T10:00:00Z",
-        "descripcion": [
-          "Maceta de 20 cm con romero listo para plantar.",
-          "Necesita sol directo y poco riego."
-        ]
-      },
-      {
-        "slug": "lavanda",
-        "nombre": "Lavanda",
-        "categoria": "plantas",
-        "resumen": "Flor morada que atrae polinizadores.",
-        "imagen": "",
-        "alt": "",
-        "precio": 9.5,
-        "precioTexto": "",
-        "disponible": true,
-        "destacado": true,
-        "orden": 2,
-        "creado": "2026-10-02T10:00:00Z",
-        "descripcion": [
-          "Ideal para borduras y macetas soleadas."
-        ]
-      },
-      {
-        "slug": "jardinera-de-barro",
-        "nombre": "Jardinera de barro",
-        "categoria": "macetas",
-        "resumen": "60 cm, con drenaje y platillo.",
-        "imagen": "",
-        "alt": "",
-        "precio": null,
-        "precioTexto": "Desde 35 €",
-        "disponible": true,
-        "destacado": false,
-        "orden": 1,
-        "creado": "2026-10-03T10:00:00Z",
-        "descripcion": [
-          "Barro cocido artesanal. Consulta medidas y colores."
-        ]
-      },
-      {
-        "slug": "maceta-grande",
-        "nombre": "Maceta grande de fibra",
-        "categoria": "macetas",
-        "resumen": "Ligera y resistente a las heladas.",
-        "imagen": "",
-        "alt": "",
-        "precio": 48,
-        "precioTexto": "",
-        "disponible": false,
-        "destacado": false,
-        "orden": 2,
-        "creado": "2026-10-04T10:00:00Z",
-        "descripcion": [
-          "Agotada de momento; pregúntanos por la próxima reposición."
-        ]
-      }
-    ]
+    "categorias": [],
+    "productos": []
   },
   "enlaces": {
     "mostrar": false,
-    "titulo": "Estudio Almendro",
-    "bio": "Diseño y mantenimiento de terrazas y jardines pequeños en Madrid.",
+    "titulo": "Robledo Online",
+    "bio": "Personas, historias y lugares que nos unen.",
     "imagen": "",
     "alt": "",
     "botones": [
       {
-        "etiqueta": "Pide presupuesto para tu terraza",
-        "url": "/#contacto",
+        "etiqueta": "Colabora con Robledo Online",
+        "url": "/#colabora",
         "destacado": true
-      },
-      {
-        "etiqueta": "Consejos en el blog",
-        "url": "/blog",
-        "destacado": false
       }
     ],
     "mostrarWhatsapp": true,
@@ -355,57 +141,69 @@
     "mostrarRedes": true,
     "noindex": false
   },
-  "paginas": [
+  "paginas": [],
+  "textos": {
+    "documentales": {
+      "titulo": "Últimos documentales",
+      "texto": "",
+      "nota": "Próximamente",
+      "textoBoton": "Todos los documentales"
+    },
+    "descubre": {
+      "titulo": "Descubre Robledo",
+      "texto": "Historia, gente y naturaleza en un mismo lugar.",
+      "nota": "",
+      "textoBoton": ""
+    },
+    "directorio": {
+      "titulo": "Directorio Local",
+      "texto": "Comercios, hostelería, profesionales, artesanos, artistas y asociaciones de Robledo, también quienes no tienen local.",
+      "nota": "En preparación. ¿Quieres aparecer? La ficha básica es gratuita.",
+      "textoBoton": "Pide tu ficha"
+    },
+    "agenda": {
+      "titulo": "Agenda",
+      "texto": "No te pierdas nada de lo que ocurre en Robledo: actividades de asociaciones, negocios, artistas y del municipio, en un solo sitio.",
+      "nota": "Próximamente.",
+      "textoBoton": "Envía tu evento"
+    },
+    "colabora": {
+      "titulo": "Colabora con nosotros",
+      "texto": "Tu historia, tu negocio, tu apoyo también hacen Robledo Online.",
+      "nota": "",
+      "textoBoton": "Súmate al proyecto"
+    }
+  },
+  "documentales": [],
+  "descubre": [
     {
-      "slug": "quienes-somos",
-      "titulo": "Quiénes somos",
-      "tipo": "pagina",
-      "subtitulo": "Un estudio pequeño de jardinería en Madrid que trabaja en persona y con presupuesto cerrado.",
+      "orden": 1,
+      "titulo": "Historia y patrimonio",
+      "descripcion": "",
+      "icono": "patrimonio",
       "imagen": "",
       "alt": "",
-      "mostrar": false,
-      "mostrarEnMenu": true,
-      "orden": 1,
-      "textoMenu": "Quiénes somos",
-      "mostrarContacto": true,
-      "textoBotonContacto": "",
-      "mostrarNewsletter": false,
-      "seoTitulo": "",
-      "seoDescripcion": "",
-      "noindex": false,
-      "faqs": [],
-      "cuerpo": [
-        "Trabajamos directamente contigo desde la visita inicial hasta el mantenimiento mensual, proponiendo plantas adaptadas a la orientación real de tu terraza.",
-        "Antes de empezar entregamos siempre una lista clara de tareas, plantas y presupuesto por escrito."
-      ]
+      "enlace": ""
     },
     {
-      "slug": "campana-terrazas",
-      "titulo": "Puesta a punto de terrazas en Madrid",
-      "tipo": "landing",
-      "subtitulo": "Visita de valoración, propuesta de plantas resistentes y presupuesto por escrito en 48 horas.",
-      "imagen": "/img-portada.svg",
-      "alt": "Imagen de ejemplo",
-      "mostrar": false,
-      "mostrarEnMenu": false,
       "orden": 2,
-      "textoMenu": "",
-      "mostrarContacto": true,
-      "textoBotonContacto": "Solicitar visita de valoración",
-      "mostrarNewsletter": false,
-      "seoTitulo": "",
-      "seoDescripcion": "",
-      "noindex": false,
-      "faqs": [
-        {
-          "pregunta": "¿Cuánto dura la visita inicial?",
-          "respuesta": "Alrededor de 30 minutos para medir orientación, sol y tomas de agua."
-        }
-      ],
-      "cuerpo": [
-        "Si tu terraza se seca cada verano o no sabes qué macetas elegir, preparamos un plan sencillo adaptado al sol y al viento de tu vivienda.",
-        "Trabajamos en Madrid capital y zona norte, sin compromiso hasta aprobar el presupuesto."
-      ]
+      "titulo": "Gente de Robledo",
+      "descripcion": "",
+      "icono": "gente",
+      "imagen": "",
+      "alt": "",
+      "enlace": ""
+    },
+    {
+      "orden": 3,
+      "titulo": "Lugares y naturaleza",
+      "descripcion": "",
+      "icono": "naturaleza",
+      "imagen": "",
+      "alt": "",
+      "enlace": ""
     }
-  ]
+  ],
+  "directorio": [],
+  "agenda": []
 }

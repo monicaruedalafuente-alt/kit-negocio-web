@@ -1,0 +1,73 @@
+---
+// Directorio local completo: solo fichas con permiso para publicar, agrupadas por tipo.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getContenido, nombresTipoDirectorio } from '../lib/contenido';
+const c = await getContenido();
+const t = c.textos.directorio;
+const orden = ['comercio', 'hosteleria', 'profesional', 'artesano', 'artista', 'asociacion'];
+const titulosGrupo: Record<string, string> = {
+  comercio: 'Comercios', hosteleria: 'Hostelería', profesional: 'Profesionales y servicios',
+  artesano: 'Artesanía', artista: 'Artistas', asociacion: 'Asociaciones',
+};
+const grupos = orden
+  .map((tipo) => ({ tipo, fichas: c.directorio.filter((f) => f.tipo === tipo) }))
+  .filter((g) => g.fichas.length > 0);
+const telefonoEnlace = (tel: string) => `tel:${tel.replace(/[^\d+]/g, '')}`;
+const wa = c.negocio.whatsapp
+  ? `https://wa.me/${c.negocio.whatsapp}?text=${encodeURIComponent('Hola, quiero aparecer en el directorio de Robledo Online')}`
+  : '/#contacto';
+---
+<BaseLayout
+  titulo={`Directorio local de Robledo de Chavela | ${c.negocio.nombre}`}
+  descripcion="Comercios, hostelería, profesionales, artesanos, artistas y asociaciones de Robledo de Chavela, también quienes no tienen local."
+>
+  <section class="rb-dir-cabecera">
+    <div class="rb-dir-dentro">
+      <p class="rb-antetitulo">Robledo de Chavela</p>
+      <h1>{t.titulo}</h1>
+      {t.texto && <p class="rb-dir-intro">{t.texto}</p>}
+      {grupos.length > 1 && (
+        <nav class="rb-dir-indice" aria-label="Tipos del directorio">
+          {grupos.map((g) => <a href={`#${g.tipo}`}>{titulosGrupo[g.tipo]} ({g.fichas.length})</a>)}
+        </nav>
+      )}
+    </div>
+  </section>
+
+  <div class="rb-dir-dentro rb-dir-cuerpo">
+    {grupos.length === 0 && t.nota && <p class="rb-nota">{t.nota}</p>}
+    {grupos.map((g) => (
+      <section id={g.tipo} class="rb-dir-grupo">
+        <h2>{titulosGrupo[g.tipo]}</h2>
+        <div class="rb-dir-fichas">
+          {g.fichas.map((f) => (
+            <article class="rb-dir-ficha">
+              {f.imagen && <img src={f.imagen} alt={f.alt} width="400" height="400" loading="lazy" />}
+              <div>
+                <h3>{f.nombre}</h3>
+                <p class="rb-dir-etiquetas">
+                  <span>{nombresTipoDirectorio[f.tipo] ?? ''}</span>
+                  <span>{f.conLocal ? 'Con local' : 'Sin local'}</span>
+                </p>
+                {f.descripcion && <p>{f.descripcion}</p>}
+                <ul class="rb-dir-contacto">
+                  {f.telefono && <li><a href={telefonoEnlace(f.telefono)}>{f.telefono}</a></li>}
+                  {f.web && <li><a href={f.web} target="_blank" rel="noopener noreferrer">Web</a></li>}
+                  {f.instagram && <li><a href={f.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>}
+                </ul>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <section class="rb-dir-aparece">
+    <div class="rb-dir-dentro">
+      <h2>¿Quieres aparecer en el directorio?</h2>
+      <p>La ficha básica es gratuita, también si no tienes local.</p>
+      {t.textoBoton && <a class="rb-boton rb-boton-terracota" href={wa}>{t.textoBoton} <span aria-hidden="true">→</span></a>}
+    </div>
+  </section>
+</BaseLayout>

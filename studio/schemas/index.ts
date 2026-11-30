@@ -1,8 +1,8 @@
 import { defineField, defineType } from 'sanity';
 
-export const singletons = ['negocio', 'portada', 'sobre', 'resenas', 'contacto', 'buscadores', 'legal', 'blogAjustes', 'newsletter', 'consultaWhatsapp', 'reservas', 'catalogoAjustes', 'enlaces'];
+export const singletons = ['negocio', 'portada', 'sobre', 'resenas', 'contacto', 'buscadores', 'legal', 'blogAjustes', 'newsletter', 'consultaWhatsapp', 'reservas', 'catalogoAjustes', 'enlaces', 'textosSeccion'];
 
-const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', '404']);
+const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', '404']);
 
 const FORMATOS_IMAGEN = 'image/jpeg,image/png,image/webp';
 
@@ -113,7 +113,7 @@ const negocio = defineType({
     url('otraRed', 'Otra red: enlace'),
     defineField({
       name: 'tema', title: 'Colores de la web', type: 'string', initialValue: 'verde',
-      options: { list: [{ title: 'Verde', value: 'verde' }, { title: 'Azul', value: 'azul' }, { title: 'Terracota', value: 'terracota' }], layout: 'radio' },
+      options: { list: [{ title: 'Verde', value: 'verde' }, { title: 'Azul', value: 'azul' }, { title: 'Terracota', value: 'terracota' }, { title: 'Robledo (verde bosque)', value: 'robledo' }], layout: 'radio' },
     }),
     defineField({
       name: 'estilo', title: 'Estilo de la web', type: 'string', initialValue: 'clasico',
@@ -730,4 +730,104 @@ const enlaces = defineType({
   preview: { prepare: () => ({ title: 'Página /enlaces (Link in bio)' }) },
 });
 
-export const schemaTypes = [negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, bloqueImagen, bloqueGaleria, bloqueHtml];
+// ---------- Robledo Online: secciones de la portada (según MEMORIA.md) ----------
+const imagenConAlt = (title = 'Imagen') =>
+  defineField({ name: 'imagen', title, type: 'image', options: { hotspot: true, accept: FORMATOS_IMAGEN }, fields: [altImagen()] });
+
+// Textos fijos de cada sección (título, texto, nota y botón). Hay una ficha por sección.
+const textosSeccion = defineType({
+  name: 'textosSeccion', title: 'Textos de la sección', type: 'document',
+  fields: [
+    texto('titulo', 'Título de la sección'),
+    parrafo('texto', 'Texto'),
+    texto('nota', 'Nota corta (opcional)', { description: 'Por ejemplo: «Próximamente» o «En preparación». Déjala vacía para no mostrarla.' }),
+    texto('textoBoton', 'Texto del botón'),
+  ],
+  preview: { select: { title: 'titulo' }, prepare: ({ title }) => ({ title: title || 'Textos de la sección' }) },
+});
+
+const documental = defineType({
+  name: 'documental', title: 'Documental', type: 'document',
+  fields: [
+    texto('titulo', 'Título', { validation: (r) => r.required() }),
+    parrafo('resumen', 'Resumen'),
+    texto('duracion', 'Duración', { description: 'Por ejemplo: 6:45' }),
+    defineField({ name: 'fecha', title: 'Fecha de publicación', type: 'date', validation: (r) => r.required() }),
+    imagenConAlt('Miniatura'),
+    url('urlVideo', 'Enlace al vídeo (YouTube)', 'Enlace completo al vídeo. Empieza por https://'),
+    interruptor('destacado', 'Documental destacado en la portada', false, { description: 'Si marcas varios, se usa el más reciente.' }),
+  ],
+  orderings: [{ title: 'Más recientes', name: 'fechaDesc', by: [{ field: 'fecha', direction: 'desc' }] }],
+  preview: {
+    select: { title: 'titulo', fecha: 'fecha', destacado: 'destacado', media: 'imagen' },
+    prepare: ({ title, fecha, destacado, media }) => ({ title, subtitle: `${fecha ?? 'Sin fecha'}${destacado ? ' · Destacado' : ''}`, media }),
+  },
+});
+
+const tarjetaDescubre = defineType({
+  name: 'tarjetaDescubre', title: 'Tarjeta de Descubre Robledo', type: 'document',
+  fields: [
+    texto('titulo', 'Título', { validation: (r) => r.required() }),
+    parrafo('descripcion', 'Descripción corta (opcional)'),
+    defineField({
+      name: 'icono', title: 'Icono', type: 'string', initialValue: 'patrimonio',
+      options: { list: [{ title: 'Torre (historia y patrimonio)', value: 'patrimonio' }, { title: 'Personas (gente)', value: 'gente' }, { title: 'Montaña (lugares y naturaleza)', value: 'naturaleza' }], layout: 'radio' },
+    }),
+    imagenConAlt('Foto de fondo'),
+    defineField({ name: 'enlace', title: 'Enlace (opcional)', type: 'string', description: 'Página a la que lleva la tarjeta. Empieza por / o por https://' }),
+    defineField({ name: 'orden', title: 'Orden', type: 'number', initialValue: 1 }),
+  ],
+  orderings: [{ title: 'Orden', name: 'ordenAsc', by: [{ field: 'orden', direction: 'asc' }] }],
+  preview: { select: { title: 'titulo', media: 'imagen' } },
+});
+
+const TIPOS_DIRECTORIO = [
+  { title: 'Comercio', value: 'comercio' },
+  { title: 'Hostelería', value: 'hosteleria' },
+  { title: 'Profesional o servicio', value: 'profesional' },
+  { title: 'Artesano/a', value: 'artesano' },
+  { title: 'Artista', value: 'artista' },
+  { title: 'Asociación', value: 'asociacion' },
+];
+
+const fichaDirectorio = defineType({
+  name: 'fichaDirectorio', title: 'Ficha del directorio', type: 'document',
+  fields: [
+    interruptor('autorizado', 'Tengo su permiso para publicar esta ficha', false, {
+      description: 'Solo se muestran en la web las fichas con esta casilla marcada.',
+    }),
+    texto('nombre', 'Nombre', { validation: (r) => r.required() }),
+    defineField({ name: 'tipo', title: 'Tipo', type: 'string', options: { list: TIPOS_DIRECTORIO }, validation: (r) => r.required() }),
+    parrafo('descripcion', 'A qué se dedica'),
+    interruptor('conLocal', 'Tiene local abierto al público', false),
+    texto('telefono', 'Teléfono o WhatsApp (opcional)'),
+    url('web', 'Web (opcional)'),
+    url('instagram', 'Instagram (opcional)'),
+    imagenConAlt('Foto'),
+  ],
+  orderings: [{ title: 'Nombre', name: 'nombreAsc', by: [{ field: 'nombre', direction: 'asc' }] }],
+  preview: {
+    select: { title: 'nombre', tipo: 'tipo', autorizado: 'autorizado', media: 'imagen' },
+    prepare: ({ title, tipo, autorizado, media }) => ({
+      title,
+      subtitle: `${TIPOS_DIRECTORIO.find((t) => t.value === tipo)?.title ?? 'Sin tipo'}${autorizado ? '' : ' · Sin permiso (no se publica)'}`,
+      media,
+    }),
+  },
+});
+
+const evento = defineType({
+  name: 'evento', title: 'Evento de la agenda', type: 'document',
+  fields: [
+    texto('titulo', 'Título', { validation: (r) => r.required() }),
+    defineField({ name: 'fecha', title: 'Fecha y hora', type: 'datetime', validation: (r) => r.required() }),
+    texto('lugar', 'Lugar'),
+    texto('organiza', 'Organiza'),
+    parrafo('descripcion', 'Descripción'),
+    url('enlace', 'Más información (opcional)'),
+  ],
+  orderings: [{ title: 'Próximos primero', name: 'fechaAsc', by: [{ field: 'fecha', direction: 'asc' }] }],
+  preview: { select: { title: 'titulo', subtitle: 'fecha' } },
+});
+
+export const schemaTypes = [textosSeccion, documental, tarjetaDescubre, fichaDirectorio, evento, negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, bloqueImagen, bloqueGaleria, bloqueHtml];

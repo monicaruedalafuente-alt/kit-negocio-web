@@ -82,5 +82,21 @@ d.blog.entradas.forEach((e) => {
   });
 });
 
+// Robledo Online: textos de cada sección y contenido de las secciones de la portada
+Object.entries(d.textos ?? {}).forEach(([clave, t]) => docs.push({ _id: `textos-${clave}`, _type: 'textosSeccion', ...t }));
+(d.descubre ?? []).forEach((x, i) => {
+  const { imagen, alt, enlace, ...resto } = x; // las fotos se suben desde el panel
+  docs.push({ _id: `descubre-${i + 1}`, _type: 'tarjetaDescubre', ...resto, ...(enlace && { enlace }) });
+});
+(d.documentales ?? []).forEach((x, i) => {
+  const { imagen, alt, ...resto } = x;
+  docs.push({ _id: `documental-${i + 1}`, _type: 'documental', ...resto });
+});
+(d.directorio ?? []).forEach((x, i) => {
+  const { imagen, alt, ...resto } = x;
+  docs.push({ _id: `ficha-${i + 1}`, _type: 'fichaDirectorio', ...resto });
+});
+(d.agenda ?? []).forEach((x, i) => docs.push({ _id: `evento-${i + 1}`, _type: 'evento', ...x }));
+
 writeFileSync(new URL('../studio/semilla.ndjson', import.meta.url), docs.map((x) => JSON.stringify(x)).join('\n') + '\n');
 console.log(`studio/semilla.ndjson: ${docs.length} documentos`);

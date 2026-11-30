@@ -1,33 +1,29 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/Hero.astro';
-import Services from '../components/Services.astro';
-import About from '../components/About.astro';
-import Resenas from '../components/Resenas.astro';
+import Portada from '../components/robledo/Portada.astro';
+import Documentales from '../components/robledo/Documentales.astro';
+import Descubre from '../components/robledo/Descubre.astro';
+import DirectorioAgenda from '../components/robledo/DirectorioAgenda.astro';
+import Colabora from '../components/robledo/Colabora.astro';
+import Secciones from '../components/Secciones.astro';
 import LatestPosts from '../components/LatestPosts.astro';
 import FAQ from '../components/FAQ.astro';
-import Secciones from '../components/Secciones.astro';
-import UltimosProductos from '../components/UltimosProductos.astro';
 import Newsletter from '../components/Newsletter.astro';
-import Reservas from '../components/Reservas.astro';
-import ConsultaWhatsapp from '../components/ConsultaWhatsapp.astro';
 import Contact from '../components/Contact.astro';
 import DatosEstructurados from '../components/DatosEstructurados.astro';
 ---
 <BaseLayout>
   <DatosEstructurados slot="head" />
-  <Hero />
-  <Services />
+  <Portada />
+  <Documentales />
+  <Descubre />
   <Secciones lugar="despues-servicios" />
-  <UltimosProductos />
-  <About />
-  <Resenas />
+  <DirectorioAgenda />
   <Secciones lugar="despues-sobre" />
+  <Colabora />
   <LatestPosts />
   <FAQ />
   <Secciones lugar="antes-contacto" />
   <Newsletter />
-  <Reservas />
-  <ConsultaWhatsapp />
   <Contact />
 </BaseLayout>

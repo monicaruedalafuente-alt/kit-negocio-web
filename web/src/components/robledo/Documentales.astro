@@ -1,0 +1,31 @@
+---
+// Franja de últimos documentales (los 3 más recientes). Los huecos que falten se rellenan con la nota de la sección
+// («Próximamente»). No se inventan títulos ni duraciones. El botón solo aparece si hay canal de YouTube.
+import { getContenido } from '../../lib/contenido';
+const c = await getContenido();
+const t = c.textos.documentales;
+const lista = [...c.documentales].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 3);
+const huecos = t.nota ? Math.max(0, 3 - lista.length) : 0;
+const youtube = c.negocio.youtube;
+---
+<section id="documentales" class="rb-documentales" aria-labelledby="rb-doc-titulo">
+  <h2 id="rb-doc-titulo">{t.titulo}:</h2>
+  <ul class="rb-doc-lista">
+    {lista.map((d) => (
+      <li class="rb-doc">
+        <a href={d.urlVideo || undefined} target="_blank" rel="noopener noreferrer" title={d.titulo}>
+          <img src={d.imagen || '/img/sierra.svg'} alt={d.alt || d.titulo} width="304" height="190" loading="lazy" />
+          {d.duracion && <span>{d.duracion}</span>}
+        </a>
+      </li>
+    ))}
+    {Array.from({ length: huecos }).map(() => (
+      <li class="rb-doc rb-doc-hueco"><span>{t.nota}</span></li>
+    ))}
+  </ul>
+  {youtube && t.textoBoton && (
+    <a class="rb-boton rb-boton-borde" href={youtube} target="_blank" rel="noopener noreferrer">
+      {t.textoBoton} <span aria-hidden="true">→</span>
+    </a>
+  )}
+</section>

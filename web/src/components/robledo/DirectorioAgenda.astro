@@ -1,0 +1,62 @@
+---
+// Directorio local y Agenda, uno al lado del otro.
+// Directorio: solo fichas con permiso para publicar. Agenda: próximos eventos desde hoy.
+// Si no hay fichas o eventos, se muestra la nota de la sección («En preparación», «Próximamente»).
+import { getContenido, proximosEventos, nombresTipoDirectorio } from '../../lib/contenido';
+const c = await getContenido();
+const td = c.textos.directorio;
+const ta = c.textos.agenda;
+const fichas = c.directorio.slice(0, 6);
+const eventos = proximosEventos(c, 3);
+const fecha = (f: string) => {
+  const d = new Date(f);
+  if (Number.isNaN(d.getTime())) return { dia: '', mes: '', hora: '' };
+  const tz = { timeZone: 'Europe/Madrid' } as const;
+  return {
+    dia: d.toLocaleDateString('es-ES', { ...tz, day: 'numeric' }),
+    mes: d.toLocaleDateString('es-ES', { ...tz, month: 'short' }).replace('.', ''),
+    hora: f.length > 10 ? d.toLocaleTimeString('es-ES', { ...tz, hour: '2-digit', minute: '2-digit' }) : '',
+  };
+};
+---
+<div class="rb-dos">
+  <section id="directorio" class="rb-directorio">
+    <h2>{td.titulo}</h2>
+    {td.texto && <p>{td.texto}</p>}
+    {fichas.length > 0 ? (
+      <ul class="rb-fichas">
+        {fichas.map((f) => (
+          <li>
+            <strong>{f.nombre}</strong>
+            <span>{nombresTipoDirectorio[f.tipo] ?? ''}{f.conLocal ? '' : ' · sin local'}</span>
+          </li>
+        ))}
+      </ul>
+    ) : td.nota && <p class="rb-nota">{td.nota}</p>}
+    <div class="acciones">
+      {fichas.length > 0 && <a class="rb-boton rb-boton-terracota" href="/directorio">Ver el directorio <span aria-hidden="true">→</span></a>}
+      {td.textoBoton && <a class="rb-boton rb-boton-borde" href="#colabora">{td.textoBoton} <span aria-hidden="true">→</span></a>}
+    </div>
+  </section>
+  <section id="agenda" class="rb-agenda">
+    <h2>{ta.titulo}</h2>
+    {ta.texto && <p>{ta.texto}</p>}
+    {eventos.length > 0 ? (
+      <ul class="rb-eventos">
+        {eventos.map((e) => {
+          const f = fecha(e.fecha);
+          return (
+            <li>
+              <span class="rb-evento-fecha"><b>{f.dia}</b>{f.mes}</span>
+              <span>
+                {e.enlace ? <a href={e.enlace} target="_blank" rel="noopener noreferrer"><strong>{e.titulo}</strong></a> : <strong>{e.titulo}</strong>}
+                <small>{[f.hora, e.lugar, e.organiza].filter(Boolean).join(' · ')}</small>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    ) : ta.nota && <p class="rb-nota">{ta.nota}</p>}
+    {ta.textoBoton && <a class="rb-boton rb-boton-terracota" href="#colabora">{ta.textoBoton} <span aria-hidden="true">→</span></a>}
+  </section>
+</div>

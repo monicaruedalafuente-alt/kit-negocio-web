@@ -1,0 +1,165 @@
+/* Robledo Online: estilo propio a partir de la maqueta («cinematográfico, editorial, cálido»).
+   Paleta de la identidad visual (MEMORIA.md). Tipografía con serifa del sistema: no se descarga ninguna fuente. */
+:root {
+  --rb-bosque: #344B3C;
+  --rb-oliva: #788568;
+  --rb-beige: #EAE3D5;
+  --rb-blanco: #F7F5EF;
+  --rb-carbon: #20231F;
+  --rb-terracota: #B76E45;
+  --rb-serifa: "Palatino Linotype", "Book Antiqua", Palatino, "Iowan Old Style", Georgia, serif;
+  --texto: var(--rb-carbon);
+}
+body { background: var(--rb-blanco); }
+h1, h2, h3, .rb-marca-nombre { font-family: var(--rb-serifa); font-weight: 400; }
+
+/* Botones redondeados (píldora) */
+.rb-boton { display: inline-flex; align-items: center; gap: .6rem; padding: .8rem 1.5rem; border-radius: 999px; font-family: var(--rb-serifa); font-size: 1.05rem; text-decoration: none; border: 1.5px solid transparent; transition: transform .2s ease, background .2s ease; }
+.rb-boton:hover { transform: translateY(-1px); }
+.rb-boton-terracota { background: var(--rb-terracota); color: #fff; }
+.rb-boton-terracota:hover { background: #a05d38; }
+.rb-boton-borde { border-color: currentColor; color: #fff; }
+.rb-boton-borde:hover { background: rgba(255,255,255,.1); }
+.rb-boton-bosque { background: var(--rb-bosque); color: #fff; }
+
+/* ---------- Cabecera ---------- */
+.rb-cabecera { background: var(--rb-carbon); border: 0; color: #fff; z-index: 5; }
+.rb-cabecera-sobre { position: absolute; top: 0; left: 0; right: 0; background: linear-gradient(rgba(20,22,19,.75), rgba(20,22,19,0)); }
+.rb-cabecera-dentro { max-width: 80rem; margin: 0 auto; padding: 1.1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.rb-marca { color: #fff; text-decoration: none; display: grid; gap: .1rem; }
+.rb-marca-nombre { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1; color: #fff; }
+.rb-marca-nombre em { font-style: normal; color: #a9b48f; }
+.rb-marca-lema { font-family: var(--rb-serifa); font-style: italic; font-size: .9rem; opacity: .9; }
+.rb-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.4rem; }
+.rb-nav a { color: #fff; text-decoration: none; font-family: var(--rb-serifa); font-size: 1rem; padding: .3rem 0; }
+.rb-nav a:hover { color: #d8dfc6; }
+.rb-nav a[aria-current="page"] { background: var(--rb-oliva); padding: .3rem .9rem; border-radius: 999px; }
+.rb-menu-boton { display: none; background: none; border: 0; padding: .5rem; cursor: pointer; }
+.rb-menu-boton span { display: block; width: 26px; height: 2px; background: #fff; margin: 5px 0; }
+@media (max-width: 56rem) {
+  .rb-js .rb-menu-boton { display: block; }
+  .rb-js .rb-nav { display: none; width: 100%; flex-direction: column; align-items: flex-start; background: rgba(20,22,19,.95); padding: 1rem 1.25rem; border-radius: .75rem; }
+  .rb-js .rb-nav.abierto { display: flex; }
+}
+
+/* ---------- Portada ---------- */
+.rb-portada { position: relative; min-height: min(92vh, 52rem); display: flex; align-items: center; padding: 8rem 0 4rem; color: #fff; overflow: hidden; background: var(--rb-carbon); }
+.rb-portada-fondo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rb-portada::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,22,19,.8) 0%, rgba(20,22,19,.45) 45%, rgba(20,22,19,0) 75%); }
+.rb-portada-texto { position: relative; z-index: 1; max-width: 80rem; width: 100%; margin: 0 auto; padding: 0 1.5rem; }
+.rb-portada-texto > * { max-width: 36rem; }
+.rb-antetitulo { display: flex; align-items: center; gap: 1rem; font-family: var(--rb-serifa); letter-spacing: .08em; text-transform: uppercase; font-size: .95rem; margin: 0 0 1rem; }
+.rb-antetitulo::after { content: ""; width: 9rem; height: 1px; background: rgba(255,255,255,.7); }
+.rb-portada h1 { color: #fff; font-size: clamp(2.6rem, 6.5vw, 4.4rem); line-height: 1.05; margin: 0 0 1.25rem; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+.rb-destacado { color: #b9c39a; }
+.rb-portada-sub { font-family: var(--rb-serifa); font-size: clamp(1.15rem, 2vw, 1.35rem); line-height: 1.45; margin: 0 0 2rem; }
+
+/* Icono de reproducir del documental destacado */
+.rb-play { position: absolute; z-index: 1; left: 55%; top: 50%; transform: translate(-50%, -50%); width: 6rem; height: 6rem; border-radius: 50%; border: 3px solid #fff; color: #fff; display: grid; place-items: center; background: rgba(20,22,19,.25); }
+.rb-play:hover { background: rgba(20,22,19,.45); }
+@media (max-width: 48rem) { .rb-play { display: none; } }
+
+/* ---------- Documentales ---------- */
+.rb-doc { width: 9.5rem; aspect-ratio: 16 / 10; border-radius: .5rem; overflow: hidden; position: relative; }
+.rb-doc a { display: block; height: 100%; color: #fff; }
+.rb-doc img { width: 100%; height: 100%; object-fit: cover; }
+.rb-doc a > span { position: absolute; right: .4rem; bottom: .4rem; padding: .15rem .5rem; border-radius: .3rem; background: rgba(20,22,19,.75); font-size: .8rem; }
+
+/* Fichas del directorio y eventos de la agenda */
+.rb-fichas, .rb-eventos { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .6rem; max-width: 30rem; }
+.rb-fichas li { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid rgba(255,255,255,.25); padding-bottom: .4rem; }
+.rb-fichas span { opacity: .8; font-size: .9rem; }
+.rb-eventos li { display: flex; gap: 1rem; align-items: center; }
+.rb-evento-fecha { flex: none; width: 3.4rem; text-align: center; border: 1px solid var(--rb-terracota); border-radius: .4rem; padding: .2rem 0; font-size: .8rem; text-transform: uppercase; color: var(--rb-terracota); }
+.rb-evento-fecha b { display: block; font-family: var(--rb-serifa); font-size: 1.4rem; font-weight: 400; line-height: 1.1; }
+.rb-eventos strong { font-family: var(--rb-serifa); font-weight: 400; font-size: 1.1rem; color: var(--rb-carbon); }
+.rb-eventos small { display: block; opacity: .75; }
+.rb-documentales { background: var(--rb-carbon); color: #fff; padding: 1.5rem; display: flex; align-items: center; justify-content: center; gap: 1.5rem 2rem; flex-wrap: wrap; }
+.rb-documentales h2 { color: #fff; font-size: 1.6rem; margin: 0; max-width: 12rem; line-height: 1.1; overflow-wrap: normal; }
+.rb-doc-lista { list-style: none; margin: 0; padding: 0; display: flex; gap: 1rem; flex-wrap: wrap; }
+.rb-doc-hueco { width: 9.5rem; aspect-ratio: 16 / 10; border-radius: .5rem; background: url('/img/sierra.svg') center / cover; position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: flex-end; }
+.rb-doc-hueco::before { content: ""; position: absolute; inset: 0; background: rgba(20,22,19,.35); }
+.rb-doc-hueco span { position: relative; margin: .4rem; padding: .15rem .5rem; border-radius: .3rem; background: rgba(20,22,19,.75); font-size: .8rem; }
+.rb-documentales .rb-boton { border-left: 0; }
+@media (min-width: 64rem) { .rb-documentales > .rb-boton { margin-left: 2rem; } }
+
+/* ---------- Descubre Robledo ---------- */
+.rb-descubre { background: var(--rb-blanco); padding: 2.5rem 1.5rem; max-width: 80rem; margin: 0 auto; display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 60rem) { .rb-descubre { grid-template-columns: 15rem minmax(0, 1fr); align-items: center; } }
+.rb-descubre-intro h2 { font-size: clamp(2.4rem, 5vw, 3.4rem); line-height: 1; margin: 0 0 1rem; color: var(--rb-carbon); }
+.rb-descubre-intro h2::after { content: ""; display: block; width: 6rem; height: 1px; background: var(--rb-oliva); margin-top: 1rem; }
+.rb-descubre-intro p { font-family: var(--rb-serifa); font-size: 1.15rem; margin: 0; }
+.rb-descubre-tarjetas { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+.rb-tarjeta { position: relative; min-height: 16rem; border-radius: .4rem; overflow: hidden; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; padding: 1.25rem; background: url('/img/sierra.svg') center / cover; }
+.rb-tarjeta::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(20,22,19,.05), rgba(20,22,19,.8)); }
+.rb-tarjeta-1 { background-position: 20% 70%; }
+.rb-tarjeta-2 { background-position: 55% 40%; filter: saturate(.9); }
+.rb-tarjeta-3 { background-position: 85% 60%; }
+.rb-tarjeta > * { position: relative; }
+.rb-icono { width: 4rem; height: 4rem; border-radius: 50%; background: var(--rb-bosque); display: grid; place-items: center; margin-bottom: .75rem; color: #fff; }
+.rb-tarjeta h3 { color: #fff; font-size: 1.35rem; margin: 0; }
+.rb-tarjeta p { font-size: .95rem; margin: .5rem 0 0; opacity: .9; }
+
+/* ---------- Directorio y Agenda ---------- */
+.rb-dos { display: grid; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 52rem) { .rb-dos { grid-template-columns: 1fr 1fr; } }
+.rb-directorio, .rb-agenda { padding: 3rem clamp(1.5rem, 4vw, 3rem); min-height: 15rem; }
+.rb-directorio { color: #fff; background: linear-gradient(90deg, rgba(20,22,19,.85), rgba(20,22,19,.5)), url('/img/sierra.svg') 30% 80% / cover; }
+.rb-directorio h2 { color: #fff; }
+.rb-agenda { background: var(--rb-beige); color: var(--rb-carbon); border-left: 1px solid rgba(32,35,31,.08); }
+.rb-directorio h2, .rb-agenda h2 { font-size: clamp(2rem, 4vw, 2.6rem); margin: 0 0 .75rem; }
+.rb-directorio p, .rb-agenda p { font-family: var(--rb-serifa); font-size: 1.15rem; max-width: 26rem; margin: 0 0 .75rem; }
+.rb-nota { font-style: italic; opacity: .85; font-size: 1rem !important; }
+.rb-directorio .rb-boton, .rb-agenda .rb-boton { margin-top: .75rem; }
+.rb-directorio .acciones { margin-top: 0; gap: 0 .75rem; }
+
+/* ---------- Página /directorio ---------- */
+.rb-dir-dentro { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
+.rb-dir-cabecera { background: var(--rb-bosque); color: #fff; padding: 3.5rem 0 3rem; }
+.rb-dir-cabecera h1 { color: #fff; font-size: clamp(2.4rem, 6vw, 3.6rem); margin: 0 0 1rem; }
+.rb-dir-intro { font-family: var(--rb-serifa); font-size: 1.2rem; max-width: 40rem; margin: 0; }
+.rb-dir-indice { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.75rem; }
+.rb-dir-indice a { color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,.6); border-radius: 999px; padding: .35rem 1rem; font-size: .95rem; }
+.rb-dir-indice a:hover { background: rgba(255,255,255,.12); }
+.rb-dir-cuerpo { padding-top: 2.5rem; padding-bottom: 3rem; }
+.rb-dir-grupo { padding: 0 0 2.5rem; }
+.rb-dir-grupo h2 { font-size: clamp(1.7rem, 3.5vw, 2.2rem); color: var(--rb-carbon); border-bottom: 1px solid var(--rb-oliva); padding-bottom: .5rem; margin-bottom: 1.25rem; }
+.rb-dir-fichas { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.rb-dir-ficha { background: #fff; border: 1px solid rgba(32,35,31,.1); border-radius: .6rem; overflow: hidden; display: flex; flex-direction: column; }
+.rb-dir-ficha img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.rb-dir-ficha > div { padding: 1.1rem 1.25rem 1.25rem; }
+.rb-dir-ficha h3 { font-size: 1.45rem; margin: 0 0 .4rem; color: var(--rb-carbon); }
+.rb-dir-ficha p { margin: 0 0 .75rem; }
+.rb-dir-etiquetas { display: flex; flex-wrap: wrap; gap: .4rem; }
+.rb-dir-etiquetas span { font-size: .8rem; background: var(--rb-beige); color: var(--rb-bosque); border-radius: 999px; padding: .15rem .65rem; }
+.rb-dir-contacto { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; }
+.rb-dir-contacto a { color: var(--rb-terracota); font-weight: 600; }
+.rb-dir-aparece { background: var(--rb-beige); padding: 3rem 0; }
+.rb-dir-aparece h2 { margin: 0 0 .5rem; }
+.rb-dir-aparece p { font-family: var(--rb-serifa); font-size: 1.15rem; margin: 0 0 1.25rem; }
+
+/* ---------- Colabora ---------- */
+.rb-colabora { color: #fff; padding: 4rem 1.5rem; background: linear-gradient(rgba(20,22,19,.55), rgba(20,22,19,.65)), url('/img/sierra.svg') center 75% / cover; }
+.rb-colabora-dentro { max-width: 76rem; margin: 0 auto; display: flex; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; }
+.rb-colabora-dentro > div { flex: 1 1 20rem; }
+.rb-colabora-icono { flex: none; }
+.rb-colabora h2 { color: #fff; font-size: clamp(2rem, 4.5vw, 3rem); margin: 0 0 .4rem; }
+.rb-colabora p { font-family: var(--rb-serifa); font-size: 1.2rem; margin: 0; }
+
+/* ---------- Contacto y resto de secciones del kit ---------- */
+#contacto { background: var(--rb-beige); }
+#contacto h2, #preguntas h2 { font-family: var(--rb-serifa); }
+#contacto .boton, .boton { background: var(--rb-bosque); border-color: var(--rb-bosque); border-radius: 999px; }
+
+/* ---------- Pie ---------- */
+.rb-pie { background: var(--rb-bosque); color: #fff; padding: 2.5rem 1.5rem 1.5rem; }
+.rb-pie a { color: #fff; }
+.rb-pie-dentro { max-width: 76rem; margin: 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,.2); }
+.rb-pie-marca { margin: 0; }
+.rb-pie-redes { display: flex; gap: 1.25rem; padding-left: 2.5rem; border-left: 1px solid rgba(255,255,255,.35); }
+.rb-pie-lugar { margin: 0 0 0 auto; font-family: var(--rb-serifa); font-style: italic; }
+.rb-pie-enlaces { max-width: 76rem; margin: 1.25rem auto 0; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: .9rem; }
+.rb-pie .creditos { max-width: 76rem; margin: 1rem auto 0; padding: 0; }
+@media (max-width: 40rem) { .rb-pie-redes { border-left: 0; padding-left: 0; } .rb-pie-lugar { margin-left: 0; } }
+
+@media (prefers-reduced-motion: reduce) { .rb-boton { transition: none; } .rb-boton:hover { transform: none; } }

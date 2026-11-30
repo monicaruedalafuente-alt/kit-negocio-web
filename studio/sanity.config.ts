@@ -30,6 +30,17 @@ const itemUnico = (S: StructureBuilder, id: string) =>
     .id(id)
     .child(S.document().schemaType(id).documentId(id));
 
+// Textos fijos de una sección de la portada (una ficha «textosSeccion» por sección)
+const itemTextos = (S: StructureBuilder, seccion: string) =>
+  S.listItem()
+    .title('Textos de la sección')
+    .id(`textos-${seccion}`)
+    .child(S.document().schemaType('textosSeccion').documentId(`textos-${seccion}`));
+
+// Grupo del menú con sus elementos
+const grupo = (S: StructureBuilder, id: string, titulo: string, items: any[]) =>
+  S.listItem().title(titulo).id(id).child(S.list().title(titulo).items(items));
+
 const clave = () => globalThis.crypto?.randomUUID?.().slice(0, 12) ?? Math.random().toString(36).slice(2, 14);
 const bloque = (text: string, style: 'normal' | 'h2' = 'normal') => ({
   _type: 'block',
@@ -154,7 +165,7 @@ const plantillasPagina: Template[] = [
 
 export default defineConfig({
   name: 'default',
-  title: 'Panel de mi web',
+  title: 'Robledo Online',
   projectId,
   dataset,
   plugins: [
@@ -162,67 +173,60 @@ export default defineConfig({
     structureTool({
       structure: (S) =>
         S.list()
-          .title('Mi web')
+          .title('Robledo Online')
+          // Mismas secciones que la estructura de la portada de MEMORIA.md
           .items([
-            S.listItem()
-              .title('1. Mi negocio y portada')
-              .id('grupo-negocio')
-              .child(
-                S.list()
-                  .title('1. Mi negocio y portada')
-                  .items([
-                    itemUnico(S, 'negocio'),
-                    itemUnico(S, 'portada'),
-                    itemUnico(S, 'sobre'),
-                    itemUnico(S, 'resenas'),
-                    S.divider(),
-                    S.documentTypeListItem('servicio').title('Servicios'),
-                    S.documentTypeListItem('seccion').title('Secciones extra de la portada'),
-                    S.divider(),
-                    S.documentTypeListItem('pagina').title('Páginas y landings de campaña'),
-                    itemUnico(S, 'enlaces'),
-                  ]),
-              ),
-            S.listItem()
-              .title('2. Blog')
-              .id('grupo-blog')
-              .child(
-                S.list()
-                  .title('2. Blog')
-                  .items([
-                    itemUnico(S, 'blogAjustes'),
-                    S.documentTypeListItem('entrada').title('Entradas del blog'),
-                  ]),
-              ),
-            S.listItem()
-              .title('3. Catálogo y tienda')
-              .id('grupo-catalogo')
-              .child(
-                S.list()
-                  .title('3. Catálogo y tienda')
-                  .items([
-                    itemUnico(S, 'catalogoAjustes'),
-                    S.documentTypeListItem('categoria').title('Categorías del catálogo'),
-                    S.documentTypeListItem('producto').title('Productos'),
-                  ]),
-              ),
-            S.listItem()
-              .title('4. Contacto, buscadores y legal')
-              .id('grupo-contacto-seo-legal')
-              .child(
-                S.list()
-                  .title('4. Contacto, buscadores y legal')
-                  .items([
-                    itemUnico(S, 'contacto'),
-                    S.documentTypeListItem('pregunta').title('Preguntas frecuentes de la portada'),
-                    itemUnico(S, 'newsletter'),
-                    itemUnico(S, 'consultaWhatsapp'),
-                    itemUnico(S, 'reservas'),
-                    S.divider(),
-                    itemUnico(S, 'buscadores'),
-                    itemUnico(S, 'legal'),
-                  ]),
-              ),
+            grupo(S, 'grupo-negocio', '1. Robledo Online y portada', [
+              itemUnico(S, 'negocio'),
+              itemUnico(S, 'portada'),
+            ]),
+            grupo(S, 'grupo-documentales', '2. Documentales', [
+              itemTextos(S, 'documentales'),
+              S.documentTypeListItem('documental').title('Documentales'),
+            ]),
+            grupo(S, 'grupo-descubre', '3. Descubre Robledo', [
+              itemTextos(S, 'descubre'),
+              S.documentTypeListItem('tarjetaDescubre').title('Tarjetas (Historia, Gente, Lugares)'),
+            ]),
+            grupo(S, 'grupo-directorio', '4. Directorio local', [
+              itemTextos(S, 'directorio'),
+              S.documentTypeListItem('fichaDirectorio').title('Fichas del directorio'),
+            ]),
+            grupo(S, 'grupo-agenda', '5. Agenda', [
+              itemTextos(S, 'agenda'),
+              S.documentTypeListItem('evento').title('Eventos'),
+            ]),
+            grupo(S, 'grupo-colabora', '6. Colabora', [
+              itemTextos(S, 'colabora'),
+            ]),
+            S.divider(),
+            grupo(S, 'grupo-blog', '7. Blog', [
+              itemUnico(S, 'blogAjustes'),
+              S.documentTypeListItem('entrada').title('Entradas del blog'),
+            ]),
+            grupo(S, 'grupo-contacto-seo-legal', '8. Contacto, buscadores y legal', [
+              itemUnico(S, 'contacto'),
+              S.documentTypeListItem('pregunta').title('Preguntas frecuentes de la portada'),
+              S.divider(),
+              itemUnico(S, 'buscadores'),
+              itemUnico(S, 'legal'),
+            ]),
+            grupo(S, 'grupo-otras', '9. Otras opciones del kit (sin usar)', [
+              itemUnico(S, 'sobre'),
+              itemUnico(S, 'resenas'),
+              S.documentTypeListItem('servicio').title('Servicios'),
+              S.documentTypeListItem('seccion').title('Secciones extra de la portada'),
+              S.documentTypeListItem('pagina').title('Páginas y landings de campaña'),
+              itemUnico(S, 'enlaces'),
+              S.divider(),
+              itemUnico(S, 'newsletter'),
+              itemUnico(S, 'consultaWhatsapp'),
+              itemUnico(S, 'reservas'),
+              S.divider(),
+              itemUnico(S, 'catalogoAjustes'),
+              S.documentTypeListItem('categoria').title('Categorías del catálogo'),
+              S.documentTypeListItem('producto').title('Productos'),
+            ]),
           ]),
     }),
     ...(process.env.NODE_ENV === 'development' ? [visionTool()] : []),

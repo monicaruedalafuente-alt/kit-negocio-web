@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- Ilustración provisional de Robledo Online (no es una foto). Sustituir por fotografía real. -->
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3c4a52"/>
+      <stop offset=".45" stop-color="#b76e45"/>
+      <stop offset=".75" stop-color="#e3b98c"/>
+      <stop offset="1" stop-color="#eae3d5"/>
+    </linearGradient>
+    <radialGradient id="sol" cx=".68" cy=".52" r=".35">
+      <stop offset="0" stop-color="#f7e3c0" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#f7e3c0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#cielo)"/>
+  <rect width="1600" height="900" fill="url(#sol)"/>
+  <path d="M0 520 L140 450 L260 490 L420 400 L560 470 L700 420 L860 480 L1010 390 L1160 460 L1300 410 L1450 470 L1600 430 V900 H0Z" fill="#8a8f86" opacity=".55"/>
+  <path d="M0 590 L180 520 L330 570 L480 500 L640 560 L800 510 L960 575 L1120 505 L1280 560 L1440 520 L1600 560 V900 H0Z" fill="#788568"/>
+  <path d="M0 680 L160 630 L320 665 L500 610 L680 660 L860 625 L1040 675 L1220 620 L1400 665 L1600 630 V900 H0Z" fill="#4f6150"/>
+  <path d="M0 770 Q200 720 400 755 T800 745 T1200 760 T1600 740 V900 H0Z" fill="#344b3c"/>
+  <path d="M0 840 Q300 800 600 830 T1200 820 T1600 815 V900 H0Z" fill="#20231f"/>
+</svg>
