@@ -298,3 +298,13 @@ a.rb-tarjeta:hover h3 { text-decoration: underline; text-underline-offset: 4px; 
 .rb-docs-vacio p { font-family: var(--rb-serifa); font-size: 1.15rem; max-width: 36rem; margin: 0 auto 1.25rem; }
 .rb-docs-canal { margin: 0; text-align: center; }
 .rb-desc-otras ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem; }
+
+/* ---------- Quiénes somos ---------- */
+.rb-sobre { background: var(--rb-blanco); padding: 4rem 1.5rem; text-align: center; }
+.rb-sobre-dentro { max-width: 46rem; margin: 0 auto; }
+.rb-sobre .rb-antetitulo { color: var(--rb-terracota); justify-content: center; margin: 0 0 .5rem; }
+.rb-sobre .rb-antetitulo::after { display: none; }
+.rb-sobre h2 { font-size: clamp(2rem, 4.5vw, 2.8rem); color: var(--rb-bosque); margin: 0 0 1rem; }
+.rb-sobre-texto { font-family: var(--rb-serifa); font-size: clamp(1.15rem, 2.2vw, 1.35rem); line-height: 1.55; margin: 0; }
+.rb-sobre-puntos { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.rb-sobre-puntos li { background: var(--rb-beige); color: var(--rb-bosque); border-radius: 999px; padding: .35rem 1rem; font-size: .95rem; }

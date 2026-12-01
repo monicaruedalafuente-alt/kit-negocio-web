@@ -1,0 +1,15 @@
+---
+// «Quiénes somos» con el estilo de Robledo Online. Sale si está activado en Sanity (Quiénes somos → Mostrar).
+import { getContenido } from '../../lib/contenido';
+const { sobre } = await getContenido();
+---
+{sobre.mostrar && sobre.texto && (
+  <section id="sobre" class="rb-sobre" aria-labelledby="rb-sobre-titulo">
+    <div class="rb-sobre-dentro">
+      <p class="rb-antetitulo">Robledo Online</p>
+      <h2 id="rb-sobre-titulo">{sobre.titulo}</h2>
+      <p class="rb-sobre-texto">{sobre.texto}</p>
+      {sobre.puntos.length > 0 && <ul class="rb-sobre-puntos">{sobre.puntos.map((p) => <li>{p}</li>)}</ul>}
+    </div>
+  </section>
+)}
