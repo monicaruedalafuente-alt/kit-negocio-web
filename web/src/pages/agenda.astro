@@ -1,0 +1,215 @@
+---
+// Agenda completa: calendario mensual + lista de próximos eventos con «Añadir a mi calendario».
+// Los eventos salen de Sanity (Evento de la agenda). La web es estática: un evento nuevo aparece al volver a compilarla.
+// Sin JavaScript se ven todos los meses seguidos; con JavaScript, uno a uno con flechas, y se ocultan los eventos ya pasados.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  getContenido, eventosVigentes, idEvento, diaMadrid, horaMadrid, enlaceGoogleCalendar, CATEGORIAS_EVENTO, type Evento,
+} from '../lib/contenido';
+
+const c = await getContenido();
+const t = c.textos.agenda;
+const eventos = eventosVigentes(c);
+const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+
+// Eventos agrupados por día (un evento de varios días se marca en todos sus días)
+const porDia = new Map<string, Evento[]>();
+for (const e of eventos) {
+  let dia = diaMadrid(e.fecha);
+  const ultimo = diaMadrid(e.fin || e.fecha);
+  for (let i = 0; dia <= ultimo && i < 62; i++) {
+    porDia.set(dia, [...(porDia.get(dia) ?? []), e]);
+    const d = new Date(`${dia}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); dia = d.toISOString().slice(0, 10);
+  }
+}
+
+// Meses que se pintan: desde el mes actual hasta el del último evento (mínimo 3, máximo 12)
+const [ay, am] = hoy.split('-').map(Number);
+const ultimoDia = [...porDia.keys()].sort().at(-1) ?? hoy;
+const [uy, um] = ultimoDia.split('-').map(Number);
+const totalMeses = Math.min(12, Math.max(3, (uy - ay) * 12 + (um - am) + 1)); // al menos 3 meses para poder avanzar
+const nombreMes = (y: number, m: number) => {
+  const mes = new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString('es-ES', { month: 'long', timeZone: 'UTC' });
+  return `${mes.charAt(0).toUpperCase()}${mes.slice(1)} ${y}`;
+};
+const meses = Array.from({ length: totalMeses }, (_, i) => {
+  const y = ay + Math.floor((am - 1 + i) / 12);
+  const m = ((am - 1 + i) % 12) + 1;
+  const diasMes = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const huecoInicial = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // semana empieza en lunes
+  const dias = Array.from({ length: diasMes }, (_, d) => {
+    const fecha = `${y}-${String(m).padStart(2, '0')}-${String(d + 1).padStart(2, '0')}`;
+    return { numero: d + 1, fecha, eventos: porDia.get(fecha) ?? [] };
+  });
+  const huecoFinal = (7 - ((huecoInicial + diasMes) % 7)) % 7;
+  return { clave: `${y}-${String(m).padStart(2, '0')}`, titulo: nombreMes(y, m), huecoInicial, huecoFinal, dias };
+});
+const semana = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+// En cada día se ven 2 eventos como máximo; el resto, «+N más»
+const MAX_DIA = 2;
+// Leyenda: Cultura, Naturaleza y Fiestas siempre; «Otros» solo si hay alguno
+const categoriasUsadas = CATEGORIAS_EVENTO.filter((k) => k.valor !== 'otros' || eventos.some((e) => e.categoria === 'otros'));
+const semanaLarga = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+
+const fechaLarga = (dia: string) =>
+  new Date(`${dia}T12:00:00Z`).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const cajaFecha = (dia: string) => {
+  const d = new Date(`${dia}T12:00:00Z`);
+  return { dia: d.getUTCDate(), mes: d.toLocaleDateString('es-ES', { month: 'short', timeZone: 'UTC' }).replace('.', '') };
+};
+const cuando = (e: Evento) => {
+  const ini = diaMadrid(e.fecha), fin = e.fin ? diaMadrid(e.fin) : ini;
+  const hIni = horaMadrid(e.fecha), hFin = e.fin ? horaMadrid(e.fin) : '';
+  if (fin !== ini) return `Del ${fechaLarga(ini)}${hIni ? ` (${hIni})` : ''} al ${fechaLarga(fin)}${hFin ? ` (${hFin})` : ''}`;
+  return `${fechaLarga(ini)}${hIni ? ` · ${hIni}${hFin ? `–${hFin}` : ''}` : ''}`;
+};
+
+// Datos para Google (eventos en los resultados de búsqueda)
+const datosEventos = eventos.map((e) => ({
+  '@type': 'Event',
+  name: e.titulo,
+  startDate: e.fecha,
+  ...(e.fin ? { endDate: e.fin } : {}),
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  location: { '@type': 'Place', name: e.lugar || 'Robledo de Chavela', address: { '@type': 'PostalAddress', addressLocality: 'Robledo de Chavela', addressRegion: 'Madrid', addressCountry: 'ES' } },
+  ...(e.organiza ? { organizer: { '@type': 'Organization', name: e.organiza } } : {}),
+  ...(e.descripcion ? { description: e.descripcion } : {}),
+  url: e.enlace || new URL(`/agenda#ev-${idEvento(e)}`, Astro.site).href,
+}));
+const wa = c.negocio.whatsapp
+  ? `https://wa.me/${c.negocio.whatsapp}?text=${encodeURIComponent('Hola, quiero enviar un evento para la agenda de Robledo Online')}`
+  : '/#contacto';
+---
+<BaseLayout
+  titulo={`Agenda de Robledo de Chavela | ${c.negocio.nombre}`}
+  descripcion="Qué pasa en Robledo de Chavela: actividades de asociaciones, negocios, artistas y del municipio, en un solo sitio."
+>
+  {datosEventos.length > 0 && (
+    <script slot="head" type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': datosEventos })} />
+  )}
+
+  <section class="rb-ag-banner">
+    <div class="rb-dir-dentro">
+      <h1>{t.titulo}<span>de Robledo de Chavela</span></h1>
+      {t.texto && <p class="rb-dir-intro">{t.texto}</p>}
+    </div>
+  </section>
+
+  <div class="rb-dir-dentro rb-ag-cuerpo">
+    <section class="rb-cal" aria-label="Calendario">
+      {meses.map((mes) => (
+        <div class="rb-cal-mes" data-mes={mes.clave}>
+          <div class="rb-cal-cabecera">
+            <button type="button" class="rb-cal-flecha" data-cal="-1" aria-label="Mes anterior">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <h2 class="rb-cal-titulo">{mes.titulo}</h2>
+            <button type="button" class="rb-cal-flecha" data-cal="1" aria-label="Mes siguiente">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="rb-cal-rejilla">
+            {semana.map((d, i) => <abbr class="rb-cal-cabeza" title={semanaLarga[i]}>{d}</abbr>)}
+            {Array.from({ length: mes.huecoInicial }).map(() => <span class="rb-cal-vacio" />)}
+            {mes.dias.map((d) => (
+              <div class:list={['rb-cal-dia', { 'rb-cal-con': d.eventos.length > 0 }]} data-fecha={d.fecha}>
+                <span class="rb-cal-num">{d.numero}</span>
+                {d.eventos.slice(0, MAX_DIA).map((e) => (
+                  <a class={`rb-cal-ev rb-cat-${e.categoria}`} href={`#ev-${idEvento(e)}`}
+                    aria-label={`${fechaLarga(d.fecha)}: ${e.titulo}`}>{e.titulo}</a>
+                ))}
+                {d.eventos.length > MAX_DIA && (
+                  <a class="rb-cal-mas" href={`#ev-${idEvento(d.eventos[MAX_DIA])}`}>+{d.eventos.length - MAX_DIA} más</a>
+                )}
+              </div>
+            ))}
+            {Array.from({ length: mes.huecoFinal }).map(() => <span class="rb-cal-vacio" />)}
+          </div>
+        </div>
+      ))}
+      <div class="rb-cal-pie">
+        <ul class="rb-cal-leyenda" aria-label="Tipos de evento">
+          {categoriasUsadas.map((k) => <li><i class={`rb-cat-${k.valor}`} aria-hidden="true"></i>{k.nombre}</li>)}
+        </ul>
+        <a class="rb-boton rb-boton-borde-oscuro" href="#rb-ag-proximos">Ver detalles <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="rb-ag-lista" aria-labelledby="rb-ag-proximos">
+      <h2 id="rb-ag-proximos">Próximos eventos</h2>
+      {eventos.length === 0 && t.nota && <p class="rb-nota">{t.nota}</p>}
+      <p class="rb-nota rb-ag-sin" hidden>No hay eventos próximos. ¡Vuelve pronto!</p>
+      <ul class="rb-ag-eventos">
+        {eventos.map((e) => {
+          const f = cajaFecha(diaMadrid(e.fecha));
+          const id = idEvento(e);
+          return (
+            <li id={`ev-${id}`} class={`rb-cat-borde-${e.categoria}`} data-hasta={diaMadrid(e.fin || e.fecha)}>
+              <span class="rb-evento-fecha"><b>{f.dia}</b>{f.mes}</span>
+              <div>
+                <p class={`rb-ag-tipo rb-cat-${e.categoria}`}>{CATEGORIAS_EVENTO.find((k) => k.valor === e.categoria)?.nombre}</p>
+                <h3>{e.titulo}</h3>
+                <p class="rb-ag-cuando">{cuando(e)}</p>
+                {(e.lugar || e.organiza) && (
+                  <p class="rb-ag-donde">{[e.lugar && `Lugar: ${e.lugar}`, e.organiza && `Organiza: ${e.organiza}`].filter(Boolean).join(' · ')}</p>
+                )}
+                {e.descripcion && <p>{e.descripcion}</p>}
+                <p class="rb-ag-acciones">
+                  {e.enlace && <a href={e.enlace} target="_blank" rel="noopener noreferrer">Más información</a>}
+                  <span class="rb-ag-guardar">
+                    <span>Añadir a mi calendario:</span>
+                    <a href={enlaceGoogleCalendar(e)} target="_blank" rel="noopener noreferrer">Google</a>
+                    <a href={`/agenda/${id}.ics`} download={`${id}.ics`}>iPhone / Outlook</a>
+                  </span>
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  </div>
+
+  <section class="rb-dir-aparece">
+    <div class="rb-dir-dentro">
+      <h2>¿Organizas algo en Robledo?</h2>
+      <p>Mándanos tu evento y lo publicamos en la agenda. Es gratis.</p>
+      {t.textoBoton && <a class="rb-boton rb-boton-terracota" href={wa}>{t.textoBoton} <span aria-hidden="true">→</span></a>}
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  // Calendario: muestra un mes cada vez (el de hoy), marca el día de hoy y oculta los eventos ya terminados.
+  (() => {
+    const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+    document.documentElement.classList.add('rb-js');
+    document.querySelectorAll('.rb-ag-eventos li').forEach((li) => { if (li.dataset.hasta < hoy) li.remove(); });
+    if (!document.querySelector('.rb-ag-eventos li') && !document.querySelector('.rb-ag-lista > .rb-nota:not([hidden])')) {
+      document.querySelector('.rb-ag-sin')?.removeAttribute('hidden');
+    }
+    document.querySelectorAll('.rb-cal-dia').forEach((d) => {
+      if (d.dataset.fecha === hoy) { d.classList.add('rb-cal-hoy'); d.setAttribute('aria-current', 'date'); }
+      if (d.dataset.fecha < hoy) d.classList.add('rb-cal-pasado');
+    });
+    const meses = [...document.querySelectorAll('.rb-cal-mes')];
+    if (!meses.length) return;
+    let i = meses.findIndex((m) => m.dataset.mes >= hoy.slice(0, 7));
+    if (i < 0) i = meses.length - 1;
+    const mostrar = () => {
+      meses.forEach((m, j) => {
+        m.classList.toggle('activo', j === i);
+        const [atras, adelante] = m.querySelectorAll('.rb-cal-flecha');
+        atras.disabled = j === 0;
+        adelante.disabled = j === meses.length - 1;
+      });
+    };
+    document.querySelectorAll('.rb-cal-flecha').forEach((b) => b.addEventListener('click', () => {
+      i = Math.min(meses.length - 1, Math.max(0, i + Number(b.dataset.cal)));
+      mostrar();
+      meses[i].querySelector(`.rb-cal-flecha[data-cal="${b.dataset.cal}"]:not(:disabled)`)?.focus();
+    }));
+    mostrar();
+  })();
+</script>

@@ -128,7 +128,11 @@ h1, h2, h3, .rb-marca-nombre { font-family: var(--rb-serifa); font-weight: 400; 
 .rb-directorio p, .rb-agenda p { font-family: var(--rb-serifa); font-size: 1.15rem; max-width: 26rem; margin: 0 0 .75rem; }
 .rb-nota { font-style: italic; opacity: .85; font-size: 1rem !important; }
 .rb-directorio .rb-boton, .rb-agenda .rb-boton { margin-top: .75rem; }
-.rb-directorio .acciones { margin-top: 0; gap: 0 .75rem; }
+.rb-directorio .acciones, .rb-agenda .acciones { margin-top: 0; gap: 0 .75rem; }
+.rb-boton-borde-oscuro { border-color: var(--rb-bosque); color: var(--rb-bosque); }
+.rb-boton-borde-oscuro:hover { background: rgba(52,75,60,.08); }
+.rb-eventos a { text-decoration: none; }
+.rb-eventos a:hover strong { text-decoration: underline; }
 
 /* ---------- Página /directorio ---------- */
 .rb-dir-dentro { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem; }
@@ -182,3 +186,76 @@ h1, h2, h3, .rb-marca-nombre { font-family: var(--rb-serifa); font-weight: 400; 
 @media (max-width: 40rem) { .rb-pie-redes { border-left: 0; padding-left: 0; } .rb-pie-lugar { margin-left: 0; } }
 
 @media (prefers-reduced-motion: reduce) { .rb-boton { transition: none; } .rb-boton:hover { transform: none; } }
+
+/* ---------- Página Agenda: banner, calendario grande y lista ---------- */
+.rb-ag-banner { position: relative; color: #fff; padding: 4.5rem 0 3.5rem; background: linear-gradient(90deg, rgba(20,22,19,.8) 0%, rgba(20,22,19,.45) 55%, rgba(20,22,19,.15) 100%), url('/img/sierra.svg') center 70% / cover; }
+.rb-ag-banner h1 { color: #fff; font-size: clamp(3.2rem, 9vw, 5.6rem); line-height: .95; margin: 0 0 1.25rem; }
+.rb-ag-banner h1 span { display: block; font-size: clamp(1.5rem, 3.6vw, 2.4rem); line-height: 1.2; margin-top: .4rem; }
+.rb-ag-banner h1 span::after { content: ""; display: block; width: 7.5rem; height: 5px; border-radius: 3px; background: var(--rb-terracota); margin-top: .6rem; }
+.rb-ag-cuerpo { padding-top: 2rem; padding-bottom: 3rem; display: grid; gap: 3rem; }
+.rb-cal { background: #FBF7EF; border-radius: 1rem; }
+.rb-cal-mes + .rb-cal-mes { margin-top: 2.5rem; }
+.rb-js .rb-cal-mes { display: none; margin-top: 0; }
+.rb-js .rb-cal-mes.activo { display: block; }
+.rb-cal-cabecera { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1.1rem; }
+.rb-cal-titulo { flex: 1; text-align: center; margin: 0; font-size: clamp(1.8rem, 4.5vw, 2.8rem); color: var(--rb-bosque); }
+.rb-cal-flecha { display: none; place-items: center; width: 3.2rem; height: 2.8rem; border: 0; border-radius: .6rem; background: var(--rb-terracota); color: #fff; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.12); transition: background .15s ease; }
+.rb-js .rb-cal-flecha { display: grid; }
+.rb-cal-flecha:hover:not(:disabled) { background: #a05d38; }
+.rb-cal-flecha:disabled { opacity: .3; cursor: default; }
+.rb-cal-rejilla { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border: 1px solid #ddd6c8; border-radius: .7rem; overflow: hidden; background: #FBF7EF; }
+.rb-cal-cabeza { background: var(--rb-bosque); color: #fff; text-align: center; font-family: var(--rb-serifa); font-size: 1.15rem; padding: .55rem 0; text-decoration: none; border-left: 1px solid rgba(255,255,255,.2); }
+.rb-cal-cabeza:first-child { border-left: 0; }
+.rb-cal-dia, .rb-cal-vacio { min-height: 6.2rem; border-top: 1px solid #ddd6c8; border-left: 1px solid #ddd6c8; padding: .35rem .4rem .45rem; display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.rb-cal-rejilla > :nth-child(7n + 1) { border-left: 0; }
+.rb-cal-num { font-family: var(--rb-serifa); font-size: 1.45rem; color: var(--rb-bosque); line-height: 1.1; padding-left: .3rem; }
+.rb-cal-pasado .rb-cal-num, .rb-cal-pasado .rb-cal-ev { opacity: .4; }
+.rb-cal-hoy { background: #F1EADB; }
+.rb-cal-hoy .rb-cal-num { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; padding: 0; border-radius: 999px; background: var(--rb-bosque); color: #fff; font-size: 1.15rem; }
+.rb-cal-ev { display: block; font-family: var(--rb-serifa); font-size: .95rem; line-height: 1.15; text-align: center; text-decoration: none; padding: .35rem .4rem; border-radius: .45rem; overflow-wrap: anywhere; transition: transform .15s ease, filter .15s ease; }
+.rb-cal-ev:hover { transform: translateY(-1px); filter: brightness(.95); }
+.rb-cal-mas { font-size: .8rem; color: var(--rb-bosque); text-align: center; }
+/* Colores por tipo de evento */
+.rb-cat-cultura { background: var(--rb-terracota); color: #fff; }
+.rb-cat-naturaleza { background: #C9D0B6; color: #26372b; }
+.rb-cat-fiestas { background: #EBCB9F; color: #4a3418; }
+.rb-cat-otros { background: #DAD6CD; color: var(--rb-carbon); }
+.rb-cal-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 1.25rem; padding: 0 .5rem; }
+.rb-cal-leyenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 2rem; font-family: var(--rb-serifa); font-size: 1.15rem; }
+.rb-cal-leyenda li { display: flex; align-items: center; gap: .6rem; }
+.rb-cal-leyenda i { width: 1.6rem; height: 1.6rem; border-radius: 999px; flex: none; }
+.rb-cal-leyenda .rb-cat-naturaleza { background: var(--rb-oliva); }
+/* Móvil: en cada día, puntos de color en lugar del nombre del evento */
+@media (max-width: 44rem) {
+  .rb-cal-cabeza { font-size: .85rem; }
+  .rb-cal-dia, .rb-cal-vacio { min-height: 3.6rem; padding: .25rem; }
+  .rb-cal-dia { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: .2rem; }
+  .rb-cal-num { flex-basis: 100%; text-align: center; font-size: 1.05rem; padding: 0; }
+  .rb-cal-hoy .rb-cal-num { flex-basis: auto; width: 1.7rem; height: 1.7rem; font-size: .95rem; margin: 0 auto; }
+  .rb-cal-ev { width: .7rem; height: .7rem; padding: 0; border-radius: 999px; font-size: 0; color: transparent; }
+  .rb-cal-mas { font-size: .7rem; }
+  .rb-cal-flecha { width: 2.6rem; height: 2.4rem; }
+  .rb-cal-leyenda { font-size: 1rem; gap: .5rem 1.25rem; }
+}
+/* Lista de próximos eventos */
+.rb-ag-lista h2 { font-size: clamp(1.7rem, 3.5vw, 2.2rem); color: var(--rb-carbon); border-bottom: 1px solid var(--rb-oliva); padding-bottom: .5rem; margin: 0 0 1.25rem; scroll-margin-top: 1.5rem; }
+.rb-ag-eventos { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); }
+.rb-ag-eventos li { display: flex; gap: 1.1rem; align-items: flex-start; background: #fff; border: 1px solid rgba(32,35,31,.1); border-left-width: 5px; border-radius: .7rem; padding: 1.1rem 1.25rem; scroll-margin-top: 1.5rem; }
+.rb-ag-eventos li.rb-cat-borde-cultura { border-left-color: var(--rb-terracota); }
+.rb-ag-eventos li.rb-cat-borde-naturaleza { border-left-color: var(--rb-oliva); }
+.rb-ag-eventos li.rb-cat-borde-fiestas { border-left-color: #D9AE72; }
+.rb-ag-eventos li.rb-cat-borde-otros { border-left-color: #B9B4A8; }
+.rb-ag-eventos li:target { box-shadow: 0 0 0 3px rgba(183,110,69,.3); }
+.rb-ag-eventos .rb-evento-fecha { width: 3.8rem; }
+.rb-ag-eventos .rb-ag-tipo { display: inline-block; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: .1rem .6rem; margin: 0 0 .4rem; }
+.rb-ag-eventos h3 { font-size: 1.4rem; margin: 0 0 .25rem; color: var(--rb-carbon); }
+.rb-ag-eventos p { margin: 0 0 .5rem; }
+.rb-ag-cuando { font-family: var(--rb-serifa); font-size: 1.05rem; color: var(--rb-bosque); }
+.rb-ag-cuando::first-letter { text-transform: uppercase; }
+.rb-ag-donde { font-size: .95rem; opacity: .85; }
+.rb-ag-eventos .rb-ag-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-top: .75rem; font-size: .92rem; }
+.rb-ag-acciones a { color: var(--rb-terracota); font-weight: 600; }
+.rb-ag-guardar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.rb-ag-guardar > span { opacity: .75; }
+.rb-ag-guardar a { text-decoration: none; border: 1px solid var(--rb-terracota); border-radius: 999px; padding: .2rem .8rem; }
+.rb-ag-guardar a:hover { background: var(--rb-terracota); color: #fff; }

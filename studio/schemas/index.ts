@@ -2,7 +2,7 @@ import { defineField, defineType } from 'sanity';
 
 export const singletons = ['negocio', 'portada', 'sobre', 'resenas', 'contacto', 'buscadores', 'legal', 'blogAjustes', 'newsletter', 'consultaWhatsapp', 'reservas', 'catalogoAjustes', 'enlaces', 'textosSeccion'];
 
-const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', '404']);
+const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', 'agenda', '404']);
 
 const FORMATOS_IMAGEN = 'image/jpeg,image/png,image/webp';
 
@@ -821,6 +821,24 @@ const evento = defineType({
   fields: [
     texto('titulo', 'Título', { validation: (r) => r.required() }),
     defineField({ name: 'fecha', title: 'Fecha y hora', type: 'datetime', validation: (r) => r.required() }),
+    defineField({
+      name: 'fin', title: 'Fecha y hora de fin (opcional)', type: 'datetime',
+      description: 'Sirve para el botón «Añadir a mi calendario». Si lo dejas vacío, en el calendario solo se marca la hora de inicio.',
+      validation: (r) => r.custom((fin, ctx) => {
+        const inicio = (ctx.document as { fecha?: string } | undefined)?.fecha;
+        return !fin || !inicio || String(fin) > inicio ? true : 'El fin tiene que ser después del inicio.';
+      }),
+    }),
+    defineField({
+      name: 'categoria', title: 'Tipo de evento', type: 'string', initialValue: 'cultura',
+      description: 'Da el color del evento en el calendario.',
+      options: { list: [
+        { title: 'Cultura (terracota)', value: 'cultura' },
+        { title: 'Naturaleza (verde)', value: 'naturaleza' },
+        { title: 'Fiestas (arena)', value: 'fiestas' },
+        { title: 'Otros (gris)', value: 'otros' },
+      ], layout: 'radio' },
+    }),
     texto('lugar', 'Lugar'),
     texto('organiza', 'Organiza'),
     parrafo('descripcion', 'Descripción'),

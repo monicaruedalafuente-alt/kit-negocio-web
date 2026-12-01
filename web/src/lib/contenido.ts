@@ -52,7 +52,7 @@ export type ClaveSeccion = 'documentales' | 'descubre' | 'directorio' | 'agenda'
 export type Documental = { titulo: string; resumen: string; duracion: string; fecha: string; imagen: string; alt: string; urlVideo: string; destacado: boolean };
 export type TarjetaDescubre = { orden: number; titulo: string; descripcion: string; icono: string; imagen: string; alt: string; enlace: string };
 export type FichaDirectorio = { nombre: string; tipo: string; descripcion: string; conLocal: boolean; telefono: string; web: string; instagram: string; imagen: string; alt: string };
-export type Evento = { titulo: string; fecha: string; lugar: string; organiza: string; descripcion: string; enlace: string };
+export type Evento = { titulo: string; fecha: string; fin: string; categoria: string; lugar: string; organiza: string; descripcion: string; enlace: string };
 
 export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'enlaces' | 'resenas' | 'textos' | 'documentales' | 'descubre' | 'directorio' | 'agenda'> & {
   textos: Record<ClaveSeccion, TextosSeccion>;
@@ -68,7 +68,7 @@ export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'en
   resenas: ResenasConfig;
 };
 
-const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', '404']);
+const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', 'agenda', '404']);
 
 export const temas: Record<string, { principal: string; oscuro: string; suave: string }> = {
   verde: { principal: '#2f842b', oscuro: '#1b3a1a', suave: '#f0f7ec' },
@@ -134,7 +134,7 @@ const consulta = `{
   "documentales": *[_type == "documental" && defined(titulo)] | order(fecha desc){titulo, resumen, duracion, fecha, "imagen": imagen.asset->url, "alt": imagen.alt, urlVideo, destacado},
   "descubre": *[_type == "tarjetaDescubre" && defined(titulo)] | order(orden asc){orden, titulo, descripcion, icono, "imagen": imagen.asset->url, "alt": imagen.alt, enlace},
   "directorio": *[_type == "fichaDirectorio" && autorizado == true && defined(nombre)] | order(nombre asc){nombre, tipo, descripcion, conLocal, telefono, web, instagram, "imagen": imagen.asset->url, "alt": imagen.alt},
-  "agenda": *[_type == "evento" && defined(titulo) && defined(fecha)] | order(fecha asc){titulo, fecha, lugar, organiza, descripcion, enlace}
+  "agenda": *[_type == "evento" && defined(titulo) && defined(fecha)] | order(fecha asc){titulo, fecha, fin, categoria, lugar, organiza, descripcion, enlace}
 }`;
 
 // Robledo Online: rellena lo que falte en cada sección para que la web nunca se rompa
@@ -173,7 +173,8 @@ const normalizarFicha = (x: any): FichaDirectorio => ({
   imagen: optimizada(x.imagen, 'w=400&h=400&fit=crop&auto=format'), alt: s(x.alt),
 });
 const normalizarEvento = (x: any): Evento => ({
-  titulo: s(x.titulo), fecha: s(x.fecha), lugar: s(x.lugar), organiza: s(x.organiza), descripcion: s(x.descripcion), enlace: enlaceValido(x.enlace),
+  titulo: s(x.titulo), fecha: s(x.fecha), fin: s(x.fin) > s(x.fecha) ? s(x.fin) : '',
+  categoria: CATEGORIAS_EVENTO.some((k) => k.valor === x.categoria) ? x.categoria : 'otros', lugar: s(x.lugar), organiza: s(x.organiza), descripcion: s(x.descripcion), enlace: enlaceValido(x.enlace),
 });
 
 // Documental destacado de la portada: el más reciente marcado como destacado (con vídeo)
@@ -185,6 +186,90 @@ export function documentalDestacado(c: Contenido): Documental | undefined {
 export function proximosEventos(c: Contenido, cuantos = 3): Evento[] {
   const hoy = new Date().toISOString().slice(0, 10);
   return [...c.agenda].filter((e) => e.fecha.slice(0, 10) >= hoy).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, cuantos);
+}
+
+// Tipos de evento de la agenda (mismo orden y valores que en studio/schemas/index.ts)
+export const CATEGORIAS_EVENTO = [
+  { valor: 'cultura', nombre: 'Cultura' },
+  { valor: 'naturaleza', nombre: 'Naturaleza' },
+  { valor: 'fiestas', nombre: 'Fiestas' },
+  { valor: 'otros', nombre: 'Otros' },
+] as const;
+
+// ---------- Agenda: fechas en hora de Madrid, identificador estable y «Añadir a mi calendario» ----------
+const ZONA = 'Europe/Madrid';
+const soloDia = (f: string) => /^\d{4}-\d{2}-\d{2}$/.test(f);
+
+// Día del evento en hora de Madrid (AAAA-MM-DD). Las fechas de Sanity llegan en UTC.
+export function diaMadrid(f: string): string {
+  if (soloDia(f)) return f;
+  const d = new Date(f);
+  return Number.isNaN(d.getTime()) ? f.slice(0, 10) : d.toLocaleDateString('sv-SE', { timeZone: ZONA });
+}
+export function horaMadrid(f: string): string {
+  if (soloDia(f) || !f) return '';
+  const d = new Date(f);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('es-ES', { timeZone: ZONA, hour: '2-digit', minute: '2-digit' });
+}
+
+// Identificador para enlaces (#ev-…) y para el archivo .ics: fecha, hora y título.
+export function idEvento(e: Evento): string {
+  const slug = e.titulo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
+  return `${diaMadrid(e.fecha)}-${horaMadrid(e.fecha).replace(':', '')}-${slug || 'evento'}`.replace(/--+/g, '-');
+}
+
+// Eventos sin terminar a fecha de hoy (cuentan los que acaban hoy o más tarde)
+export function eventosVigentes(c: Contenido): Evento[] {
+  const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: ZONA });
+  return [...c.agenda].filter((e) => diaMadrid(e.fin || e.fecha) >= hoy).sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+
+// Formato de fecha para calendarios: 20261212T170000Z (UTC) o 20261212 (día entero)
+const utc = (f: string) => new Date(f).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const diaSinGuiones = (f: string) => f.replace(/-/g, '');
+const diaSiguiente = (f: string) => { const d = new Date(`${f}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
+function rangoCalendario(e: Evento): [string, string] {
+  if (soloDia(e.fecha)) return [diaSinGuiones(e.fecha), diaSinGuiones(diaSiguiente(e.fin && soloDia(e.fin) ? e.fin : e.fecha))];
+  return [utc(e.fecha), utc(e.fin || e.fecha)];
+}
+const textoDetalles = (e: Evento) => [e.descripcion, e.organiza && `Organiza: ${e.organiza}`, e.enlace].filter(Boolean).join('\n\n');
+
+// Enlace para guardar el evento en Google Calendar (sin cuenta ni cookies en nuestra web)
+export function enlaceGoogleCalendar(e: Evento): string {
+  const [ini, fin] = rangoCalendario(e);
+  const p = new URLSearchParams({ action: 'TEMPLATE', text: e.titulo, dates: `${ini}/${fin}`, ctz: ZONA });
+  const detalles = textoDetalles(e);
+  if (detalles) p.set('details', detalles);
+  if (e.lugar) p.set('location', e.lugar);
+  return `https://calendar.google.com/calendar/render?${p.toString()}`;
+}
+
+// Archivo .ics (iPhone, Outlook y cualquier calendario). Líneas CRLF y plegadas a 75 caracteres, como pide el estándar.
+const escaparIcs = (t: string) => t.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const plegar = (linea: string) => {
+  const trozos: string[] = [];
+  let resto = linea;
+  while (resto.length > 74) { trozos.push(resto.slice(0, 74)); resto = resto.slice(74); }
+  trozos.push(resto);
+  return trozos.join('\r\n ');
+};
+export function icsEvento(e: Evento, dominio: string): string {
+  const [ini, fin] = rangoCalendario(e);
+  const todoElDia = soloDia(e.fecha);
+  const lineas = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Robledo Online//Agenda//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    `UID:${idEvento(e)}@${dominio}`,
+    `DTSTAMP:${utc(new Date().toISOString())}`,
+    todoElDia ? `DTSTART;VALUE=DATE:${ini}` : `DTSTART:${ini}`,
+    ...(todoElDia ? [`DTEND;VALUE=DATE:${fin}`] : e.fin ? [`DTEND:${fin}`] : []),
+    `SUMMARY:${escaparIcs(e.titulo)}`,
+    ...(e.lugar ? [`LOCATION:${escaparIcs(e.lugar)}`] : []),
+    ...(textoDetalles(e) ? [`DESCRIPTION:${escaparIcs(textoDetalles(e))}`] : []),
+    ...(e.enlace ? [`URL:${e.enlace}`] : []),
+    'END:VEVENT', 'END:VCALENDAR',
+  ];
+  return lineas.map(plegar).join('\r\n') + '\r\n';
 }
 
 export const nombresTipoDirectorio: Record<string, string> = {

@@ -2,12 +2,12 @@
 // Directorio local y Agenda, uno al lado del otro.
 // Directorio: solo fichas con permiso para publicar. Agenda: próximos eventos desde hoy.
 // Si no hay fichas o eventos, se muestra la nota de la sección («En preparación», «Próximamente»).
-import { getContenido, proximosEventos, nombresTipoDirectorio } from '../../lib/contenido';
+import { getContenido, eventosVigentes, idEvento, nombresTipoDirectorio } from '../../lib/contenido';
 const c = await getContenido();
 const td = c.textos.directorio;
 const ta = c.textos.agenda;
 const fichas = c.directorio.slice(0, 6);
-const eventos = proximosEventos(c, 3);
+const eventos = eventosVigentes(c).slice(0, 3);
 const fecha = (f: string) => {
   const d = new Date(f);
   if (Number.isNaN(d.getTime())) return { dia: '', mes: '', hora: '' };
@@ -49,7 +49,7 @@ const fecha = (f: string) => {
             <li>
               <span class="rb-evento-fecha"><b>{f.dia}</b>{f.mes}</span>
               <span>
-                {e.enlace ? <a href={e.enlace} target="_blank" rel="noopener noreferrer"><strong>{e.titulo}</strong></a> : <strong>{e.titulo}</strong>}
+                <a href={`/agenda#ev-${idEvento(e)}`}><strong>{e.titulo}</strong></a>
                 <small>{[f.hora, e.lugar, e.organiza].filter(Boolean).join(' · ')}</small>
               </span>
             </li>
@@ -57,6 +57,9 @@ const fecha = (f: string) => {
         })}
       </ul>
     ) : ta.nota && <p class="rb-nota">{ta.nota}</p>}
-    {ta.textoBoton && <a class="rb-boton rb-boton-terracota" href="#colabora">{ta.textoBoton} <span aria-hidden="true">→</span></a>}
+    <div class="acciones">
+      <a class="rb-boton rb-boton-terracota" href="/agenda">Ver la agenda <span aria-hidden="true">→</span></a>
+      {ta.textoBoton && <a class="rb-boton rb-boton-borde-oscuro" href="#colabora">{ta.textoBoton} <span aria-hidden="true">→</span></a>}
+    </div>
   </section>
 </div>

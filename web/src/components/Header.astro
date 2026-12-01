@@ -23,7 +23,7 @@ const enlaces: Enlace[] = [
   { url: '/#documentales', texto: 'Documentales', hijos: hijosDocumentales },
   { url: '/#descubre', texto: 'Descubre Robledo', hijos: hijosDescubre },
   { url: '/directorio', texto: 'Directorio' },
-  { url: '/#agenda', texto: 'Agenda' },
+  { url: '/agenda', texto: 'Agenda' },
   // «Blog» solo aparece si está activado en el panel (Blog: ajustes y comentarios → Mostrar el blog)
   ...(c.blog.mostrar ? [{ url: '/blog', texto: c.blog.titulo || 'Blog' }] : []),
   { url: '/#colabora', texto: 'Colabora' },
