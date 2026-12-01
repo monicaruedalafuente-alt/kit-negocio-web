@@ -30,16 +30,33 @@ h1, h2, h3, .rb-marca-nombre { font-family: var(--rb-serifa); font-weight: 400; 
 .rb-marca-nombre { font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1; color: #fff; }
 .rb-marca-nombre em { font-style: normal; color: #a9b48f; }
 .rb-marca-lema { font-family: var(--rb-serifa); font-style: italic; font-size: .9rem; opacity: .9; }
-.rb-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.4rem; }
-.rb-nav a { color: #fff; text-decoration: none; font-family: var(--rb-serifa); font-size: 1rem; padding: .3rem 0; }
+/* Menú: raya vertical fina entre la marca y los enlaces, como en la maqueta */
+.rb-nav { flex: 1; display: flex; justify-content: flex-start; }
+.rb-nav-lista { list-style: none; margin: 0; padding: 0 0 0 1.6rem; border-left: 1px solid rgba(255,255,255,.45); display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.5rem; }
+.rb-nav-lista > li { position: relative; }
+.rb-nav a { color: #fff; text-decoration: none; font-family: var(--rb-serifa); font-size: .95rem; padding: .35rem 0; display: inline-flex; align-items: center; gap: .3rem; }
 .rb-nav a:hover { color: #d8dfc6; }
-.rb-nav a[aria-current="page"] { background: var(--rb-oliva); padding: .3rem .9rem; border-radius: 999px; }
+.rb-nav a[aria-current="page"] { background: var(--rb-oliva); color: #fff; padding: .35rem 1rem; border-radius: 999px; }
+.rb-flecha { opacity: .85; transition: transform .2s ease; }
+/* Submenú: aparece al pasar el ratón o al llegar con el tabulador */
+.rb-submenu { list-style: none; margin: 0; padding: .5rem 0; position: absolute; top: 100%; left: -.9rem; min-width: 13rem; background: rgba(20,22,19,.96); border-radius: .6rem; box-shadow: 0 10px 30px rgba(0,0,0,.35); opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .15s ease, transform .15s ease, visibility .15s; z-index: 10; }
+.rb-con-submenu:hover > .rb-submenu, .rb-con-submenu:focus-within > .rb-submenu { opacity: 1; visibility: visible; transform: none; }
+.rb-con-submenu:hover .rb-flecha, .rb-con-submenu:focus-within .rb-flecha { transform: rotate(180deg); }
+.rb-submenu a { display: block; padding: .5rem 1rem; font-size: .95rem; }
+.rb-submenu a:hover, .rb-submenu a:focus-visible { background: rgba(255,255,255,.08); }
 .rb-menu-boton { display: none; background: none; border: 0; padding: .5rem; cursor: pointer; }
 .rb-menu-boton span { display: block; width: 26px; height: 2px; background: #fff; margin: 5px 0; }
 @media (max-width: 56rem) {
+  .rb-nav { flex-basis: 100%; }
+  .rb-nav-lista { border-left: 0; padding-left: 0; }
   .rb-js .rb-menu-boton { display: block; }
-  .rb-js .rb-nav { display: none; width: 100%; flex-direction: column; align-items: flex-start; background: rgba(20,22,19,.95); padding: 1rem 1.25rem; border-radius: .75rem; }
-  .rb-js .rb-nav.abierto { display: flex; }
+  .rb-js .rb-nav { display: none; width: 100%; background: rgba(20,22,19,.95); padding: 1rem 1.25rem; border-radius: .75rem; }
+  .rb-js .rb-nav.abierto { display: block; }
+  .rb-js .rb-nav-lista { flex-direction: column; align-items: flex-start; }
+  /* En el móvil los submenús se ven siempre, con sangría */
+  .rb-submenu { position: static; opacity: 1; visibility: visible; transform: none; background: none; box-shadow: none; padding: 0 0 0 1rem; min-width: 0; }
+  .rb-submenu a { padding: .3rem 0; font-size: .9rem; opacity: .85; }
+  .rb-flecha { display: none; }
 }
 
 /* ---------- Portada ---------- */
@@ -156,7 +173,9 @@ h1, h2, h3, .rb-marca-nombre { font-family: var(--rb-serifa); font-weight: 400; 
 .rb-pie a { color: #fff; }
 .rb-pie-dentro { max-width: 76rem; margin: 0 auto; display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,.2); }
 .rb-pie-marca { margin: 0; }
-.rb-pie-redes { display: flex; gap: 1.25rem; padding-left: 2.5rem; border-left: 1px solid rgba(255,255,255,.35); }
+.rb-pie-redes { display: flex; align-items: center; gap: 1.4rem; padding-left: 2.5rem; border-left: 1px solid rgba(255,255,255,.35); }
+.rb-pie-redes a { display: inline-flex; text-decoration: none; transition: opacity .2s ease, transform .2s ease; }
+.rb-pie-redes a:hover { opacity: .8; transform: translateY(-1px); }
 .rb-pie-lugar { margin: 0 0 0 auto; font-family: var(--rb-serifa); font-style: italic; }
 .rb-pie-enlaces { max-width: 76rem; margin: 1.25rem auto 0; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: .9rem; }
 .rb-pie .creditos { max-width: 76rem; margin: 1rem auto 0; padding: 0; }

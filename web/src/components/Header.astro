@@ -1,17 +1,35 @@
 ---
+// Cabecera de Robledo Online según la maqueta: marca con lema, raya vertical y menú.
+// «Documentales» y «Descubre Robledo» llevan submenú (flecha ⌄) solo si tienen más de una opción.
+// Los submenús salen de los datos reales (tarjetas de «Descubre» y canal de YouTube): no se inventan apartados.
 import { getContenido } from '../lib/contenido';
 const c = await getContenido();
 const { pathname } = Astro.url;
 const esInicio = pathname === '/';
 const [primera, ...resto] = c.negocio.nombre.split(' ');
-const enlaces = [
+
+type Enlace = { url: string; texto: string; externo?: boolean; hijos?: Enlace[] };
+
+const hijosDocumentales: Enlace[] = [
+  { url: '/#documentales', texto: 'Últimos documentales' },
+  ...(c.negocio.youtube ? [{ url: c.negocio.youtube, texto: 'Canal de YouTube', externo: true }] : []),
+];
+const hijosDescubre: Enlace[] = [...c.descubre]
+  .sort((a, b) => a.orden - b.orden)
+  .map((x) => ({ url: x.enlace || `/#descubre-${x.icono}`, texto: x.titulo }));
+
+const enlaces: Enlace[] = [
   { url: '/', texto: 'Inicio' },
-  { url: '/#documentales', texto: 'Documentales' },
-  { url: '/#descubre', texto: 'Descubre Robledo' },
+  { url: '/#documentales', texto: 'Documentales', hijos: hijosDocumentales },
+  { url: '/#descubre', texto: 'Descubre Robledo', hijos: hijosDescubre },
   { url: '/directorio', texto: 'Directorio' },
   { url: '/#agenda', texto: 'Agenda' },
+  // «Blog» solo aparece si está activado en el panel (Blog: ajustes y comentarios → Mostrar el blog)
+  ...(c.blog.mostrar ? [{ url: '/blog', texto: c.blog.titulo || 'Blog' }] : []),
   { url: '/#colabora', texto: 'Colabora' },
 ];
+const actual = (url: string) => url === pathname.replace(/\/$/, '') || (url === '/' && esInicio);
+const externo = (e: Enlace) => (e.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 ---
 <header class:list={['rb-cabecera', { 'rb-cabecera-sobre': esInicio }]}>
   <div class="rb-cabecera-dentro">
@@ -23,9 +41,28 @@ const enlaces = [
       <span></span><span></span><span></span>
     </button>
     <nav id="rb-nav" class="rb-nav" aria-label="Principal">
-      {enlaces.map((e) => (
-        <a href={e.url} aria-current={e.url === pathname.replace(/\/$/, '') || (e.url === '/' && esInicio) ? 'page' : undefined}>{e.texto}</a>
-      ))}
+      <ul class="rb-nav-lista">
+        {enlaces.map((e) => {
+          const conSubmenu = (e.hijos?.length ?? 0) > 1;
+          return (
+            <li class:list={[{ 'rb-con-submenu': conSubmenu }]}>
+              <a href={e.url} aria-current={actual(e.url) ? 'page' : undefined}>
+                {e.texto}
+                {conSubmenu && (
+                  <svg class="rb-flecha" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                )}
+              </a>
+              {conSubmenu && (
+                <ul class="rb-submenu">
+                  {e.hijos!.map((h) => (
+                    <li><a href={h.url} {...externo(h)}>{h.texto}</a></li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   </div>
 </header>
@@ -39,10 +76,11 @@ const enlaces = [
     b.addEventListener('click', () => {
       const abierto = b.getAttribute('aria-expanded') === 'true';
       b.setAttribute('aria-expanded', String(!abierto));
+      b.setAttribute('aria-label', abierto ? 'Abrir menú' : 'Cerrar menú');
       n.classList.toggle('abierto', !abierto);
     });
     n.addEventListener('click', (e) => {
-      if (e.target.closest('a')) { b.setAttribute('aria-expanded', 'false'); n.classList.remove('abierto'); }
+      if (e.target.closest('a')) { b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Abrir menú'); n.classList.remove('abierto'); }
     });
   })();
 </script>

@@ -20,7 +20,7 @@ const iconos: Record<string, string> = {
       {tarjetas.map((x, i) => {
         const Etiqueta = x.enlace ? 'a' : 'article';
         return (
-          <Etiqueta class={`rb-tarjeta rb-tarjeta-${(i % 3) + 1}`} href={x.enlace || undefined}
+          <Etiqueta id={`descubre-${x.icono}`} class={`rb-tarjeta rb-tarjeta-${(i % 3) + 1}`} href={x.enlace || undefined}
             style={x.imagen ? `background-image:url('${x.imagen}')` : undefined}>
             {x.imagen && x.alt && <span class="oculto">{x.alt}</span>}
             <span class="rb-icono" aria-hidden="true">
