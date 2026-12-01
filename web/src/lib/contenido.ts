@@ -68,7 +68,7 @@ export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'en
   resenas: ResenasConfig;
 };
 
-const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', 'agenda', '404']);
+const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', 'agenda', 'documentales', 'descubre', '404']);
 
 export const temas: Record<string, { principal: string; oscuro: string; suave: string }> = {
   verde: { principal: '#2f842b', oscuro: '#1b3a1a', suave: '#f0f7ec' },
@@ -195,6 +195,26 @@ export function numeroWhatsapp(n: unknown): string {
   if (/^[6789]\d{8}$/.test(d)) d = `34${d}`;
   return d.length >= 10 ? d : '';
 }
+
+// Mensajes de WhatsApp ya escritos para cada botón. «ficha» pide lo mismo que el experimento E1 (MEMORIA.md).
+export const MENSAJES_WHATSAPP = {
+  colabora: 'Hola, quiero colaborar con Robledo Online',
+  ficha: 'Hola, quiero aparecer en el directorio de Robledo Online.\n\n· Nombre:\n· A qué me dedico:\n· Cómo contactarme (teléfono, web o Instagram):\n· ¿Tengo local? (sí / no, y dónde):\n\nTe mando también de 1 a 3 fotos.',
+  evento: 'Hola, quiero enviar un evento para la agenda de Robledo Online.\n\n· Qué es:\n· Día y hora:\n· Lugar:\n· Quién lo organiza:\n· Enlace o cartel (si lo hay):',
+  historia: 'Hola, conozco una historia, un lugar o una persona de Robledo que podría salir en Robledo Online:',
+} as const;
+
+// Enlace wa.me con el mensaje ya escrito; si no hay WhatsApp en el panel, baja al formulario de contacto.
+export function enlaceWhatsapp(c: Contenido, mensaje: keyof typeof MENSAJES_WHATSAPP): { url: string; externo: boolean } {
+  return c.negocio.whatsapp
+    ? { url: `https://wa.me/${c.negocio.whatsapp}?text=${encodeURIComponent(MENSAJES_WHATSAPP[mensaje])}`, externo: true }
+    : { url: '/#contacto', externo: false };
+}
+
+// Páginas de «Descubre Robledo»: /descubre/<título de la tarjeta>. Si la tarjeta tiene su propio enlace en el panel, manda ese.
+// En cada página salen las entradas del blog cuya categoría se llama igual que la tarjeta (p. ej. «Historia y patrimonio»).
+export const slugDescubre = (t: TarjetaDescubre) => slugEtiqueta(t.titulo);
+export const urlDescubre = (t: TarjetaDescubre) => t.enlace || `/descubre/${slugDescubre(t)}`;
 
 // Tipos de evento de la agenda (mismo orden y valores que en studio/schemas/index.ts)
 export const CATEGORIAS_EVENTO = [

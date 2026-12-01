@@ -1,7 +1,7 @@
 ---
 // Directorio local completo: solo fichas con permiso para publicar, agrupadas por tipo.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getContenido, nombresTipoDirectorio } from '../lib/contenido';
+import { getContenido, nombresTipoDirectorio, enlaceWhatsapp } from '../lib/contenido';
 const c = await getContenido();
 const t = c.textos.directorio;
 const orden = ['comercio', 'hosteleria', 'profesional', 'artesano', 'artista', 'asociacion'];
@@ -13,9 +13,7 @@ const grupos = orden
   .map((tipo) => ({ tipo, fichas: c.directorio.filter((f) => f.tipo === tipo) }))
   .filter((g) => g.fichas.length > 0);
 const telefonoEnlace = (tel: string) => `tel:${tel.replace(/[^\d+]/g, '')}`;
-const wa = c.negocio.whatsapp
-  ? `https://wa.me/${c.negocio.whatsapp}?text=${encodeURIComponent('Hola, quiero aparecer en el directorio de Robledo Online')}`
-  : '/#contacto';
+const wa = enlaceWhatsapp(c, 'ficha');
 ---
 <BaseLayout
   titulo={`Directorio local de Robledo de Chavela | ${c.negocio.nombre}`}
@@ -67,7 +65,7 @@ const wa = c.negocio.whatsapp
     <div class="rb-dir-dentro">
       <h2>¿Quieres aparecer en el directorio?</h2>
       <p>La ficha básica es gratuita, también si no tienes local.</p>
-      {t.textoBoton && <a class="rb-boton rb-boton-terracota" href={wa}>{t.textoBoton} <span aria-hidden="true">→</span></a>}
+      {t.textoBoton && <a class="rb-boton rb-boton-terracota" href={wa.url} {...(wa.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{t.textoBoton} <span aria-hidden="true">→</span></a>}
     </div>
   </section>
 </BaseLayout>

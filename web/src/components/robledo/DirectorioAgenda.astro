@@ -2,11 +2,15 @@
 // Directorio local y Agenda, uno al lado del otro.
 // Directorio: solo fichas con permiso para publicar. Agenda: próximos eventos desde hoy.
 // Si no hay fichas o eventos, se muestra la nota de la sección («En preparación», «Próximamente»).
-import { getContenido, eventosVigentes, idEvento, nombresTipoDirectorio } from '../../lib/contenido';
+import { getContenido, eventosVigentes, idEvento, nombresTipoDirectorio, enlaceWhatsapp } from '../../lib/contenido';
 const c = await getContenido();
 const td = c.textos.directorio;
 const ta = c.textos.agenda;
 const fichas = c.directorio.slice(0, 6);
+// «Pide tu ficha» y «Envía tu evento» abren WhatsApp con el mensaje ya escrito (o bajan al formulario si no hay WhatsApp)
+const waFicha = enlaceWhatsapp(c, 'ficha');
+const waEvento = enlaceWhatsapp(c, 'evento');
+const fuera = (w: { externo: boolean }) => (w.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 const eventos = eventosVigentes(c).slice(0, 3);
 const fecha = (f: string) => {
   const d = new Date(f);
@@ -35,7 +39,7 @@ const fecha = (f: string) => {
     ) : td.nota && <p class="rb-nota">{td.nota}</p>}
     <div class="acciones">
       {fichas.length > 0 && <a class="rb-boton rb-boton-terracota" href="/directorio">Ver el directorio <span aria-hidden="true">→</span></a>}
-      {td.textoBoton && <a class="rb-boton rb-boton-borde" href="#colabora">{td.textoBoton} <span aria-hidden="true">→</span></a>}
+      {td.textoBoton && <a class="rb-boton rb-boton-borde" href={waFicha.url} {...fuera(waFicha)}>{td.textoBoton} <span aria-hidden="true">→</span></a>}
     </div>
   </section>
   <section id="agenda" class="rb-agenda">
@@ -59,7 +63,7 @@ const fecha = (f: string) => {
     ) : ta.nota && <p class="rb-nota">{ta.nota}</p>}
     <div class="acciones">
       <a class="rb-boton rb-boton-terracota" href="/agenda">Ver la agenda <span aria-hidden="true">→</span></a>
-      {ta.textoBoton && <a class="rb-boton rb-boton-borde-oscuro" href="#colabora">{ta.textoBoton} <span aria-hidden="true">→</span></a>}
+      {ta.textoBoton && <a class="rb-boton rb-boton-borde-oscuro" href={waEvento.url} {...fuera(waEvento)}>{ta.textoBoton} <span aria-hidden="true">→</span></a>}
     </div>
   </section>
 </div>

@@ -4,7 +4,7 @@
 // Sin JavaScript se ven todos los meses seguidos; con JavaScript, uno a uno con flechas, y se ocultan los eventos ya pasados.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
-  getContenido, eventosVigentes, idEvento, diaMadrid, horaMadrid, enlaceGoogleCalendar, CATEGORIAS_EVENTO, type Evento,
+  getContenido, eventosVigentes, idEvento, diaMadrid, horaMadrid, enlaceGoogleCalendar, CATEGORIAS_EVENTO, enlaceWhatsapp, type Evento,
 } from '../lib/contenido';
 
 const c = await getContenido();
@@ -77,9 +77,7 @@ const datosEventos = eventos.map((e) => ({
   ...(e.descripcion ? { description: e.descripcion } : {}),
   url: e.enlace || new URL(`/agenda#ev-${idEvento(e)}`, Astro.site).href,
 }));
-const wa = c.negocio.whatsapp
-  ? `https://wa.me/${c.negocio.whatsapp}?text=${encodeURIComponent('Hola, quiero enviar un evento para la agenda de Robledo Online')}`
-  : '/#contacto';
+const wa = enlaceWhatsapp(c, 'evento');
 ---
 <BaseLayout
   titulo={`Agenda de Robledo de Chavela | ${c.negocio.nombre}`}
@@ -175,7 +173,7 @@ const wa = c.negocio.whatsapp
     <div class="rb-dir-dentro">
       <h2>¿Organizas algo en Robledo?</h2>
       <p>Mándanos tu evento y lo publicamos en la agenda. Es gratis.</p>
-      {t.textoBoton && <a class="rb-boton rb-boton-terracota" href={wa}>{t.textoBoton} <span aria-hidden="true">→</span></a>}
+      {t.textoBoton && <a class="rb-boton rb-boton-terracota" href={wa.url} {...(wa.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{t.textoBoton} <span aria-hidden="true">→</span></a>}
     </div>
   </section>
 </BaseLayout>

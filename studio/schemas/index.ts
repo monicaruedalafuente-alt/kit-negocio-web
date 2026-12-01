@@ -2,7 +2,7 @@ import { defineField, defineType } from 'sanity';
 
 export const singletons = ['negocio', 'portada', 'sobre', 'resenas', 'contacto', 'buscadores', 'legal', 'blogAjustes', 'newsletter', 'consultaWhatsapp', 'reservas', 'catalogoAjustes', 'enlaces', 'textosSeccion'];
 
-const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', 'agenda', '404']);
+const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', 'agenda', 'documentales', 'descubre', '404']);
 
 const FORMATOS_IMAGEN = 'image/jpeg,image/png,image/webp';
 

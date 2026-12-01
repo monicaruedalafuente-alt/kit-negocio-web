@@ -1,11 +1,9 @@
 ---
 // Banda «Colabora con nosotros». Si hay WhatsApp en los datos, el botón abre WhatsApp; si no, baja al formulario.
-import { getContenido } from '../../lib/contenido';
+import { getContenido, enlaceWhatsapp } from '../../lib/contenido';
 const c = await getContenido();
 const t = c.textos.colabora;
-const wa = c.negocio.whatsapp
-  ? `https://wa.me/${c.negocio.whatsapp}?text=${encodeURIComponent('Hola, quiero colaborar con Robledo Online')}`
-  : null;
+const wa = enlaceWhatsapp(c, 'colabora');
 ---
 <section id="colabora" class="rb-colabora">
   <div class="rb-colabora-dentro">
@@ -19,7 +17,7 @@ const wa = c.negocio.whatsapp
       {t.nota && <p class="rb-nota">{t.nota}</p>}
     </div>
     {t.textoBoton && (
-      <a class="rb-boton rb-boton-borde" href={wa ?? '#contacto'} {...(wa ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      <a class="rb-boton rb-boton-borde" href={wa.url} {...(wa.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
         {t.textoBoton} <span aria-hidden="true">→</span>
       </a>
     )}

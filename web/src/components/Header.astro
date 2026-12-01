@@ -2,7 +2,7 @@
 // Cabecera de Robledo Online según la maqueta: marca con lema, raya vertical y menú.
 // «Documentales» y «Descubre Robledo» llevan submenú (flecha ⌄) solo si tienen más de una opción.
 // Los submenús salen de los datos reales (tarjetas de «Descubre» y canal de YouTube): no se inventan apartados.
-import { getContenido } from '../lib/contenido';
+import { getContenido, urlDescubre } from '../lib/contenido';
 const c = await getContenido();
 const { pathname } = Astro.url;
 const esInicio = pathname === '/';
@@ -11,16 +11,16 @@ const [primera, ...resto] = c.negocio.nombre.split(' ');
 type Enlace = { url: string; texto: string; externo?: boolean; hijos?: Enlace[] };
 
 const hijosDocumentales: Enlace[] = [
-  { url: '/#documentales', texto: 'Últimos documentales' },
+  { url: '/documentales', texto: 'Todos los documentales' },
   ...(c.negocio.youtube ? [{ url: c.negocio.youtube, texto: 'Canal de YouTube', externo: true }] : []),
 ];
 const hijosDescubre: Enlace[] = [...c.descubre]
   .sort((a, b) => a.orden - b.orden)
-  .map((x) => ({ url: x.enlace || `/#descubre-${x.icono}`, texto: x.titulo }));
+  .map((x) => ({ url: urlDescubre(x), texto: x.titulo }));
 
 const enlaces: Enlace[] = [
   { url: '/', texto: 'Inicio' },
-  { url: '/#documentales', texto: 'Documentales', hijos: hijosDocumentales },
+  { url: '/documentales', texto: 'Documentales', hijos: hijosDocumentales },
   { url: '/#descubre', texto: 'Descubre Robledo', hijos: hijosDescubre },
   { url: '/directorio', texto: 'Directorio' },
   { url: '/agenda', texto: 'Agenda' },
@@ -28,7 +28,8 @@ const enlaces: Enlace[] = [
   ...(c.blog.mostrar ? [{ url: '/blog', texto: c.blog.titulo || 'Blog' }] : []),
   { url: '/#colabora', texto: 'Colabora' },
 ];
-const actual = (url: string) => url === pathname.replace(/\/$/, '') || (url === '/' && esInicio);
+const ruta = pathname.replace(/\/$/, '');
+const actual = (url: string) => url === ruta || (url === '/' && esInicio) || (url === '/#descubre' && ruta.startsWith('/descubre/'));
 const externo = (e: Enlace) => (e.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 ---
 <header class:list={['rb-cabecera', { 'rb-cabecera-sobre': esInicio }]}>

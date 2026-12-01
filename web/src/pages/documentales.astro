@@ -1,0 +1,115 @@
+---
+// Página de Documentales: el destacado arriba y todos los demás en tarjetas, del más reciente al más antiguo.
+// Los documentales se crean en Sanity (Documental). No se inventan títulos, duraciones ni miniaturas:
+// si aún no hay ninguno, se dice «Próximamente» y se invita a proponer historias.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getContenido, documentalDestacado, enlaceWhatsapp, type Documental } from '../lib/contenido';
+
+const c = await getContenido();
+
+const todos = [...c.documentales].sort((a, b) => b.fecha.localeCompare(a.fecha));
+const destacado = documentalDestacado(c) ?? todos.find((d) => d.urlVideo);
+const resto = todos.filter((d) => d !== destacado);
+const youtube = c.negocio.youtube;
+const wa = enlaceWhatsapp(c, 'historia');
+const fuera = { target: '_blank', rel: 'noopener noreferrer' };
+const fechaLarga = (f: string) =>
+  f ? new Date(`${f.slice(0, 10)}T12:00:00Z`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+
+// Datos para Google (vídeos). Solo los que tienen lo mínimo que pide Google: título, miniatura y fecha.
+const segundos = (dur: string) => {
+  const p = dur.split(':').map(Number);
+  if (!p.length || p.some(Number.isNaN)) return '';
+  const s = p.reduce((acc, n) => acc * 60 + n, 0);
+  return `PT${Math.floor(s / 60)}M${s % 60}S`;
+};
+const videos = todos.filter((d) => d.titulo && d.imagen && d.fecha).map((d: Documental) => ({
+  '@type': 'VideoObject',
+  name: d.titulo,
+  description: d.resumen || d.titulo,
+  thumbnailUrl: d.imagen,
+  uploadDate: d.fecha,
+  ...(d.duracion && segundos(d.duracion) ? { duration: segundos(d.duracion) } : {}),
+  ...(d.urlVideo ? { url: d.urlVideo } : {}),
+}));
+---
+<BaseLayout
+  titulo={`Documentales sobre Robledo de Chavela | ${c.negocio.nombre}`}
+  descripcion="Documentales sobre la historia, las leyendas, la gente y los lugares de Robledo de Chavela, en la Sierra Oeste de Madrid."
+>
+  {videos.length > 0 && (
+    <script slot="head" type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': videos })} />
+  )}
+
+  <section class="rb-ag-banner">
+    <div class="rb-dir-dentro">
+      <h1>Documentales<span>de Robledo de Chavela</span></h1>
+      <p class="rb-dir-intro">Historia, leyendas, gente y lugares del pueblo, contados en vídeo.</p>
+    </div>
+  </section>
+
+  <div class="rb-dir-dentro rb-docs-cuerpo">
+    {destacado && (
+      <article class="rb-docs-destacado">
+        <a class="rb-docs-miniatura" href={destacado.urlVideo || undefined} {...(destacado.urlVideo ? fuera : {})}>
+          <img src={destacado.imagen || '/img/sierra.svg'} alt={destacado.alt || destacado.titulo} width="960" height="540" />
+          {destacado.urlVideo && (
+            <span class="rb-docs-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+          )}
+          {destacado.duracion && <span class="rb-docs-duracion">{destacado.duracion}</span>}
+        </a>
+        <div>
+          <p class="rb-antetitulo">Último documental</p>
+          <h2>{destacado.titulo}</h2>
+          {destacado.fecha && <p class="rb-docs-fecha">{fechaLarga(destacado.fecha)}</p>}
+          {destacado.resumen && <p>{destacado.resumen}</p>}
+          {destacado.urlVideo && (
+            <a class="rb-boton rb-boton-terracota" href={destacado.urlVideo} {...fuera}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>
+              Ver documental
+            </a>
+          )}
+        </div>
+      </article>
+    )}
+
+    {resto.length > 0 && (
+      <section aria-labelledby="rb-docs-todos">
+        <h2 id="rb-docs-todos" class="rb-docs-titulo">Todos los documentales</h2>
+        <ul class="rb-docs-lista">
+          {resto.map((d) => (
+            <li class="rb-docs-tarjeta">
+              <a class="rb-docs-miniatura" href={d.urlVideo || undefined} {...(d.urlVideo ? fuera : {})}>
+                <img src={d.imagen || '/img/sierra.svg'} alt={d.alt || d.titulo} width="480" height="270" loading="lazy" />
+                {d.duracion && <span class="rb-docs-duracion">{d.duracion}</span>}
+              </a>
+              <h3>{d.urlVideo ? <a href={d.urlVideo} {...fuera}>{d.titulo}</a> : d.titulo}</h3>
+              {d.fecha && <p class="rb-docs-fecha">{fechaLarga(d.fecha)}</p>}
+              {d.resumen && <p>{d.resumen}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {todos.length === 0 && (
+      <div class="rb-docs-vacio">
+        <h2>Próximamente</h2>
+        <p>Estamos preparando los primeros documentales sobre Robledo de Chavela: su historia, sus leyendas y su gente.</p>
+        {youtube && <a class="rb-boton rb-boton-terracota" href={youtube} {...fuera}>Suscríbete al canal de YouTube <span aria-hidden="true">→</span></a>}
+      </div>
+    )}
+
+    {todos.length > 0 && youtube && (
+      <p class="rb-docs-canal"><a class="rb-boton rb-boton-borde-oscuro" href={youtube} {...fuera}>Ver el canal de YouTube <span aria-hidden="true">→</span></a></p>
+    )}
+  </div>
+
+  <section class="rb-dir-aparece">
+    <div class="rb-dir-dentro">
+      <h2>¿Conoces una historia de Robledo?</h2>
+      <p>Una leyenda, un oficio, un lugar o una persona que merezca un documental. Cuéntanosla.</p>
+      <a class="rb-boton rb-boton-terracota" href={wa.url} {...(wa.externo ? fuera : {})}>Proponer una historia <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</BaseLayout>

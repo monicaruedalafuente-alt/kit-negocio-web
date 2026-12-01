@@ -1,6 +1,6 @@
 ---
 // «Descubre Robledo»: textos de la sección y tarjetas (Historia y patrimonio, Gente, Lugares y naturaleza).
-import { getContenido } from '../../lib/contenido';
+import { getContenido, urlDescubre } from '../../lib/contenido';
 const c = await getContenido();
 const t = c.textos.descubre;
 const tarjetas = [...c.descubre].sort((a, b) => a.orden - b.orden);
@@ -18,9 +18,8 @@ const iconos: Record<string, string> = {
     </div>
     <div class="rb-descubre-tarjetas">
       {tarjetas.map((x, i) => {
-        const Etiqueta = x.enlace ? 'a' : 'article';
         return (
-          <Etiqueta id={`descubre-${x.icono}`} class={`rb-tarjeta rb-tarjeta-${(i % 3) + 1}`} href={x.enlace || undefined}
+          <a id={`descubre-${x.icono}`} class={`rb-tarjeta rb-tarjeta-${(i % 3) + 1}`} href={urlDescubre(x)}
             style={x.imagen ? `background-image:url('${x.imagen}')` : undefined}>
             {x.imagen && x.alt && <span class="oculto">{x.alt}</span>}
             <span class="rb-icono" aria-hidden="true">
@@ -28,7 +27,7 @@ const iconos: Record<string, string> = {
             </span>
             <h3>{x.titulo}</h3>
             {x.descripcion && <p>{x.descripcion}</p>}
-          </Etiqueta>
+          </a>
         );
       })}
     </div>
