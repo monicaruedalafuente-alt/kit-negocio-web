@@ -300,6 +300,17 @@ export function icsEvento(e: Evento, dominio: string): string {
   return lineas.map(plegar).join('\r\n') + '\r\n';
 }
 
+// Las 4 familias del directorio (portada y /directorio). «Comercios» reúne también hostelería y servicios.
+// El tipo concreto de cada ficha (Hostelería, Profesional…) se sigue viendo en su etiqueta.
+export const FAMILIAS_DIRECTORIO = [
+  { clave: 'comercios', nombre: 'Comercios', singular: 'comercio', tipos: ['comercio', 'hosteleria', 'profesional'], descripcion: 'Tiendas, bares, restaurantes y servicios' },
+  { clave: 'artesanos', nombre: 'Artesanos', singular: 'artesano o artesana', tipos: ['artesano'], descripcion: 'Oficios y piezas hechas a mano' },
+  { clave: 'artistas', nombre: 'Artistas', singular: 'artista', tipos: ['artista'], descripcion: 'Pintura, música, fotografía, escritura…' },
+  { clave: 'asociaciones', nombre: 'Asociaciones', singular: 'asociación', tipos: ['asociacion'], descripcion: 'Culturales, vecinales, deportivas…' },
+] as const;
+export type FamiliaDirectorio = (typeof FAMILIAS_DIRECTORIO)[number];
+export const familiaDeTipo = (tipo: string) => FAMILIAS_DIRECTORIO.find((f) => (f.tipos as readonly string[]).includes(tipo)) ?? FAMILIAS_DIRECTORIO[0];
+
 export const nombresTipoDirectorio: Record<string, string> = {
   comercio: 'Comercio', hosteleria: 'Hostelería', profesional: 'Profesional', artesano: 'Artesanía', artista: 'Arte', asociacion: 'Asociación',
 };

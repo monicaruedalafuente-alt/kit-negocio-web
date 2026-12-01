@@ -1,12 +1,14 @@
 ---
 // Directorio local y Agenda, uno al lado del otro.
-// Directorio: solo fichas con permiso para publicar. Agenda: próximos eventos desde hoy.
-// Si no hay fichas o eventos, se muestra la nota de la sección («En preparación», «Próximamente»).
-import { getContenido, eventosVigentes, idEvento, nombresTipoDirectorio, enlaceWhatsapp } from '../../lib/contenido';
+// Directorio: las 4 familias (Comercios, Artesanos, Artistas, Asociaciones) con su número de fichas.
+// Agenda: próximos eventos desde hoy; si no hay, se muestra la nota de la sección («Próximamente»).
+import IconoFamilia from './IconoFamilia.astro';
+import { getContenido, eventosVigentes, idEvento, enlaceWhatsapp, FAMILIAS_DIRECTORIO } from '../../lib/contenido';
 const c = await getContenido();
 const td = c.textos.directorio;
 const ta = c.textos.agenda;
-const fichas = c.directorio.slice(0, 6);
+// Las 4 familias del directorio con cuántas fichas tiene cada una
+const familias = FAMILIAS_DIRECTORIO.map((f) => ({ ...f, n: c.directorio.filter((x) => (f.tipos as readonly string[]).includes(x.tipo)).length }));
 // «Pide tu ficha» y «Envía tu evento» abren WhatsApp con el mensaje ya escrito (o bajan al formulario si no hay WhatsApp)
 const waFicha = enlaceWhatsapp(c, 'ficha');
 const waEvento = enlaceWhatsapp(c, 'evento');
@@ -27,18 +29,18 @@ const fecha = (f: string) => {
   <section id="directorio" class="rb-directorio">
     <h2>{td.titulo}</h2>
     {td.texto && <p>{td.texto}</p>}
-    {fichas.length > 0 ? (
-      <ul class="rb-fichas">
-        {fichas.map((f) => (
-          <li>
-            <strong>{f.nombre}</strong>
-            <span>{nombresTipoDirectorio[f.tipo] ?? ''}{f.conLocal ? '' : ' · sin local'}</span>
-          </li>
-        ))}
-      </ul>
-    ) : td.nota && <p class="rb-nota">{td.nota}</p>}
+    <ul class="rb-familias-portada">
+      {familias.map((f) => (
+        <li>
+          <a class={`rb-fam-${f.clave}`} href={`/directorio#${f.clave}`}>
+            <span class="rb-dir-fam-icono"><IconoFamilia clave={f.clave} tamano={22} /></span>
+            <span><strong>{f.nombre}</strong><small>{f.n === 0 ? 'Muy pronto' : f.n === 1 ? '1 ficha' : `${f.n} fichas`}</small></span>
+          </a>
+        </li>
+      ))}
+    </ul>
     <div class="acciones">
-      {fichas.length > 0 && <a class="rb-boton rb-boton-terracota" href="/directorio">Ver el directorio <span aria-hidden="true">→</span></a>}
+      <a class="rb-boton rb-boton-terracota" href="/directorio">Ver el directorio <span aria-hidden="true">→</span></a>
       {td.textoBoton && <a class="rb-boton rb-boton-borde" href={waFicha.url} {...fuera(waFicha)}>{td.textoBoton} <span aria-hidden="true">→</span></a>}
     </div>
   </section>

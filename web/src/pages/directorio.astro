@@ -1,61 +1,87 @@
 ---
-// Directorio local completo: solo fichas con permiso para publicar, agrupadas por tipo.
+// Directorio local completo: solo fichas con permiso para publicar, en 4 familias (Comercios, Artesanos, Artistas,
+// Asociaciones), cada una con su icono y su color. Las tarjetas de arriba llevan a cada familia y, con JavaScript,
+// además filtran. Las familias sin fichas invitan a pedir la ficha (no se inventa ningún negocio).
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getContenido, nombresTipoDirectorio, enlaceWhatsapp } from '../lib/contenido';
+import IconoFamilia from '../components/robledo/IconoFamilia.astro';
+import { getContenido, nombresTipoDirectorio, enlaceWhatsapp, FAMILIAS_DIRECTORIO } from '../lib/contenido';
 const c = await getContenido();
 const t = c.textos.directorio;
-const orden = ['comercio', 'hosteleria', 'profesional', 'artesano', 'artista', 'asociacion'];
-const titulosGrupo: Record<string, string> = {
-  comercio: 'Comercios', hosteleria: 'Hostelería', profesional: 'Profesionales y servicios',
-  artesano: 'Artesanía', artista: 'Artistas', asociacion: 'Asociaciones',
-};
-const grupos = orden
-  .map((tipo) => ({ tipo, fichas: c.directorio.filter((f) => f.tipo === tipo) }))
-  .filter((g) => g.fichas.length > 0);
+const familias = FAMILIAS_DIRECTORIO.map((f) => ({
+  ...f,
+  fichas: c.directorio
+    .filter((x) => (f.tipos as readonly string[]).includes(x.tipo))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+}));
+const total = c.directorio.length;
 const telefonoEnlace = (tel: string) => `tel:${tel.replace(/[^\d+]/g, '')}`;
 const wa = enlaceWhatsapp(c, 'ficha');
+const fuera = { target: '_blank', rel: 'noopener noreferrer' };
+const waAttrs = wa.externo ? fuera : {};
+const cuenta = (n: number) => (n === 0 ? 'Muy pronto' : n === 1 ? '1 ficha' : `${n} fichas`);
 ---
 <BaseLayout
   titulo={`Directorio local de Robledo de Chavela | ${c.negocio.nombre}`}
-  descripcion="Comercios, hostelería, profesionales, artesanos, artistas y asociaciones de Robledo de Chavela, también quienes no tienen local."
+  descripcion="Comercios, artesanos, artistas y asociaciones de Robledo de Chavela, también quienes no tienen local."
 >
   <section class="rb-dir-cabecera">
     <div class="rb-dir-dentro">
       <p class="rb-antetitulo">Robledo de Chavela</p>
       <h1>{t.titulo}</h1>
       {t.texto && <p class="rb-dir-intro">{t.texto}</p>}
-      {grupos.length > 1 && (
-        <nav class="rb-dir-indice" aria-label="Tipos del directorio">
-          {grupos.map((g) => <a href={`#${g.tipo}`}>{titulosGrupo[g.tipo]} ({g.fichas.length})</a>)}
-        </nav>
-      )}
     </div>
   </section>
 
-  <div class="rb-dir-dentro rb-dir-cuerpo">
-    {grupos.length === 0 && t.nota && <p class="rb-nota">{t.nota}</p>}
-    {grupos.map((g) => (
-      <section id={g.tipo} class="rb-dir-grupo">
-        <h2>{titulosGrupo[g.tipo]}</h2>
+  <div class="rb-dir-dentro">
+    <nav class="rb-dir-familias" aria-label="Familias del directorio">
+      <a class="rb-dir-fam rb-dir-fam-todos" href="#fichas" data-filtro="todos" aria-current="true">
+        <span class="rb-dir-fam-nombre">Todos</span>
+        <span class="rb-dir-fam-cuenta">{cuenta(total)}</span>
+      </a>
+      {familias.map((f) => (
+        <a class={`rb-dir-fam rb-fam-${f.clave}`} href={`#${f.clave}`} data-filtro={f.clave}>
+          <span class="rb-dir-fam-icono"><IconoFamilia clave={f.clave} /></span>
+          <span class="rb-dir-fam-nombre">{f.nombre}</span>
+          <span class="rb-dir-fam-desc">{f.descripcion}</span>
+          <span class="rb-dir-fam-cuenta">{cuenta(f.fichas.length)}</span>
+        </a>
+      ))}
+    </nav>
+  </div>
+
+  <div id="fichas" class="rb-dir-dentro rb-dir-cuerpo">
+    {familias.map((f) => (
+      <section id={f.clave} class={`rb-dir-grupo rb-fam-${f.clave}`} data-familia={f.clave} aria-labelledby={`tit-${f.clave}`}>
+        <h2 id={`tit-${f.clave}`}>
+          <span class="rb-dir-fam-icono"><IconoFamilia clave={f.clave} tamano={22} /></span>
+          {f.nombre}
+          <small>{cuenta(f.fichas.length)}</small>
+        </h2>
         <div class="rb-dir-fichas">
-          {g.fichas.map((f) => (
+          {f.fichas.map((x) => (
             <article class="rb-dir-ficha">
-              {f.imagen && <img src={f.imagen} alt={f.alt} width="400" height="400" loading="lazy" />}
+              {x.imagen && <img src={x.imagen} alt={x.alt} width="400" height="400" loading="lazy" />}
               <div>
-                <h3>{f.nombre}</h3>
+                <h3>{x.nombre}</h3>
                 <p class="rb-dir-etiquetas">
-                  <span>{nombresTipoDirectorio[f.tipo] ?? ''}</span>
-                  <span>{f.conLocal ? 'Con local' : 'Sin local'}</span>
+                  <span class="rb-dir-tipo">{nombresTipoDirectorio[x.tipo] ?? f.nombre}</span>
+                  <span>{x.conLocal ? 'Con local' : 'Sin local'}</span>
                 </p>
-                {f.descripcion && <p>{f.descripcion}</p>}
+                {x.descripcion && <p>{x.descripcion}</p>}
                 <ul class="rb-dir-contacto">
-                  {f.telefono && <li><a href={telefonoEnlace(f.telefono)}>{f.telefono}</a></li>}
-                  {f.web && <li><a href={f.web} target="_blank" rel="noopener noreferrer">Web</a></li>}
-                  {f.instagram && <li><a href={f.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>}
+                  {x.telefono && <li><a href={telefonoEnlace(x.telefono)}>{x.telefono}</a></li>}
+                  {x.web && <li><a href={x.web} {...fuera}>Web</a></li>}
+                  {x.instagram && <li><a href={x.instagram} {...fuera}>Instagram</a></li>}
                 </ul>
               </div>
             </article>
           ))}
+          <a class="rb-dir-hueco" href={wa.url} {...waAttrs}>
+            <span class="rb-dir-fam-icono"><IconoFamilia clave={f.clave} /></span>
+            <strong>{f.fichas.length === 0 ? `Aún no hay ${f.nombre.toLowerCase()}` : '¿Falta alguien?'}</strong>
+            <span>¿Eres {f.singular} de Robledo? Tu ficha es gratuita, también sin local.</span>
+            <span class="rb-dir-hueco-accion">Pide tu ficha →</span>
+          </a>
         </div>
       </section>
     ))}
@@ -65,7 +91,27 @@ const wa = enlaceWhatsapp(c, 'ficha');
     <div class="rb-dir-dentro">
       <h2>¿Quieres aparecer en el directorio?</h2>
       <p>La ficha básica es gratuita, también si no tienes local.</p>
-      {t.textoBoton && <a class="rb-boton rb-boton-terracota" href={wa.url} {...(wa.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{t.textoBoton} <span aria-hidden="true">→</span></a>}
+      {t.textoBoton && <a class="rb-boton rb-boton-terracota" href={wa.url} {...waAttrs}>{t.textoBoton} <span aria-hidden="true">→</span></a>}
     </div>
   </section>
 </BaseLayout>
+
+<script is:inline>
+  // Filtro: al pulsar una familia se ve solo esa (y «Todos» las enseña todas). Sin JavaScript, los enlaces bajan a cada familia.
+  (() => {
+    const botones = [...document.querySelectorAll('.rb-dir-fam')];
+    const grupos = [...document.querySelectorAll('.rb-dir-grupo')];
+    const aplicar = (filtro) => {
+      grupos.forEach((g) => { g.hidden = filtro !== 'todos' && g.dataset.familia !== filtro; });
+      botones.forEach((b) => b.setAttribute('aria-current', String(b.dataset.filtro === filtro)));
+    };
+    botones.forEach((b) => b.addEventListener('click', (e) => {
+      e.preventDefault();
+      aplicar(b.dataset.filtro);
+      history.replaceState(null, '', b.dataset.filtro === 'todos' ? location.pathname : `#${b.dataset.filtro}`);
+      document.getElementById('fichas')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+    const inicial = location.hash.slice(1);
+    if (grupos.some((g) => g.dataset.familia === inicial)) aplicar(inicial);
+  })();
+</script>
