@@ -113,6 +113,9 @@ h1, h2, h3, .rb-marca-nombre { font-family: var(--rb-serifa); font-weight: 400; 
 .rb-tarjeta-2 { background-position: 55% 40%; filter: saturate(.9); }
 .rb-tarjeta-3 { background-position: 85% 60%; }
 .rb-tarjeta > * { position: relative; }
+a.rb-tarjeta { text-decoration: none; transition: transform .2s ease; }
+a.rb-tarjeta:hover { transform: translateY(-3px); }
+a.rb-tarjeta:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
 .rb-icono { width: 4rem; height: 4rem; border-radius: 50%; background: var(--rb-bosque); display: grid; place-items: center; margin-bottom: .75rem; color: #fff; }
 .rb-tarjeta h3 { color: #fff; font-size: 1.35rem; margin: 0; }
 .rb-tarjeta p { font-size: .95rem; margin: .5rem 0 0; opacity: .9; }
@@ -184,6 +187,14 @@ h1, h2, h3, .rb-marca-nombre { font-family: var(--rb-serifa); font-weight: 400; 
 .rb-pie-enlaces { max-width: 76rem; margin: 1.25rem auto 0; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: .9rem; }
 .rb-pie .creditos { max-width: 76rem; margin: 1rem auto 0; padding: 0; }
 @media (max-width: 40rem) { .rb-pie-redes { border-left: 0; padding-left: 0; } .rb-pie-lugar { margin-left: 0; } }
+/* Móvil: franja de últimos documentales con el título arriba y las 3 miniaturas en fila */
+@media (max-width: 40rem) {
+  .rb-documentales { justify-content: flex-start; padding: 1.5rem 1.25rem; }
+  .rb-documentales h2 { max-width: none; width: 100%; }
+  .rb-doc-lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; width: 100%; }
+  .rb-doc, .rb-doc-hueco { width: auto; }
+  .rb-doc-hueco span, .rb-doc a > span { font-size: .7rem; padding: .1rem .35rem; }
+}
 
 @media (prefers-reduced-motion: reduce) { .rb-boton { transition: none; } .rb-boton:hover { transform: none; } }
 

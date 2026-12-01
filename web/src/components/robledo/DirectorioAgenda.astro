@@ -54,7 +54,7 @@ const fecha = (f: string) => {
               <span class="rb-evento-fecha"><b>{f.dia}</b>{f.mes}</span>
               <span>
                 <a href={`/agenda#ev-${idEvento(e)}`}><strong>{e.titulo}</strong></a>
-                <small>{[f.hora, e.lugar, e.organiza].filter(Boolean).join(' · ')}</small>
+                <small>{[...new Set([f.hora, e.lugar, e.organiza].filter(Boolean))].join(' · ')}</small>
               </span>
             </li>
           );
