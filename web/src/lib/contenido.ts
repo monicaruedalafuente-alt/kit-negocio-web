@@ -188,6 +188,14 @@ export function proximosEventos(c: Contenido, cuantos = 3): Evento[] {
   return [...c.agenda].filter((e) => e.fecha.slice(0, 10) >= hoy).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, cuantos);
 }
 
+// WhatsApp para enlaces wa.me: solo cifras y con prefijo de país.
+// Acepta «650 35 04 05», «+34 650-350-405» o «0034650350405»; a un número español de 9 cifras le pone el 34.
+export function numeroWhatsapp(n: unknown): string {
+  let d = String(n ?? '').replace(/\D/g, '').replace(/^00/, '');
+  if (/^[6789]\d{8}$/.test(d)) d = `34${d}`;
+  return d.length >= 10 ? d : '';
+}
+
 // Tipos de evento de la agenda (mismo orden y valores que en studio/schemas/index.ts)
 export const CATEGORIAS_EVENTO = [
   { valor: 'cultura', nombre: 'Cultura' },
@@ -401,7 +409,7 @@ async function desdeSanity(): Promise<Contenido> {
   return {
     ...datos,
     esEjemplo: false,
-    negocio: { ...datos.negocio, ...r.negocio },
+    negocio: { ...datos.negocio, ...r.negocio, whatsapp: numeroWhatsapp(r.negocio?.whatsapp) },
     portada: { ...datos.portada, ...r.portada, imagen: r.portada?.imagen ? optimizada(r.portada.imagen, 'w=1000&auto=format') : datos.portada.imagen, alt: r.portada?.alt ?? '' },
     servicios: r.servicios,
     sobre: { ...datos.sobre, ...r.sobre, puntos: r.sobre?.puntos ?? [] },
