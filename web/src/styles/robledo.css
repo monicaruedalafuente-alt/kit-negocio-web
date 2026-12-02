@@ -359,3 +359,26 @@ a.rb-tarjeta:hover h3 { text-decoration: underline; text-underline-offset: 4px; 
 .rb-cyd-saltos { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 2rem; }
 .rb-cyd-saltos a { padding: .45rem 1.1rem; border-radius: 999px; border: 1px solid var(--rb-oliva); color: var(--rb-bosque); text-decoration: none; font-weight: 600; }
 .rb-cyd-saltos a:hover { background: var(--rb-beige); }
+
+/* ---------- Página /que-hacemos ---------- */
+.rb-qh-bloque { padding: 0 0 3rem; scroll-margin-top: 1.5rem; }
+.rb-qh-bloque h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1rem; }
+.rb-qh-gratis { font-size: .9rem; font-family: inherit; color: var(--rb-oliva); font-weight: 600; }
+.rb-qh-entrada { font-family: var(--rb-serifa); font-size: 1.15rem; max-width: 44rem; margin: 0 0 1.5rem; }
+.rb-qh-rejilla { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.rb-qh-rejilla-3 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.rb-qh-tarjeta { background: #fff; border: 1px solid rgba(32,35,31,.1); border-top: 4px solid var(--rb-oliva); border-radius: .6rem; padding: 1.25rem; display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; }
+.rb-qh-tarjeta h3 { font-size: 1.45rem; margin: 0; color: var(--rb-carbon); }
+.rb-qh-tarjeta p { margin: 0; }
+.rb-qh-enlace { margin-top: auto; color: var(--rb-terracota); font-weight: 600; text-decoration: none; }
+.rb-qh-enlace:hover { text-decoration: underline; }
+.rb-qh-servicio { border-top-color: var(--rb-terracota); }
+.rb-qh-servicio .rb-boton { margin-top: auto; font-size: 1rem; padding: .6rem 1.2rem; }
+.rb-qh-etiqueta { font-size: .8rem; font-weight: 600; background: var(--rb-beige); color: var(--rb-bosque); border-radius: 999px; padding: .15rem .7rem; }
+.rb-qh-pronto { margin-top: 1.5rem; padding: 1.25rem 1.5rem; border-radius: .6rem; border: 2px dashed var(--rb-oliva); }
+.rb-qh-pronto h3 { margin: 0 0 .6rem; font-size: 1.3rem; color: var(--rb-bosque); }
+.rb-qh-pronto ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; }
+.rb-qh-pronto li { background: var(--rb-beige); border-radius: 999px; padding: .3rem .9rem; font-size: .95rem; }
+.rb-qh-compromisos { margin: 0; padding: 0; list-style: none; display: grid; gap: .75rem; max-width: 46rem; }
+.rb-qh-compromisos li { position: relative; padding-left: 2rem; font-family: var(--rb-serifa); font-size: 1.15rem; }
+.rb-qh-compromisos li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--rb-terracota); font-weight: 700; }

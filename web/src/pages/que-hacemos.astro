@@ -1,0 +1,97 @@
+---
+// «Qué hacemos»: explica qué es Robledo Online y sus servicios (MEMORIA.md, Negocio → Modelo).
+// Textos fijos en la página (no son campos de Sanity). Sin precios, sin cifras de audiencia y sin promesas de
+// resultados: no hay ningún dato confirmado. Los servicios de pago van todos en «Más adelante» (decisión de Mónica, 02/12/2026).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getContenido, enlaceWhatsapp } from '../lib/contenido';
+const c = await getContenido();
+const waFicha = enlaceWhatsapp(c, 'ficha');
+const waServicios = enlaceWhatsapp(c, 'servicios');
+const attrs = (e: { externo: boolean }) => (e.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {});
+
+const paraTodos = [
+  { titulo: 'Documentales', texto: 'Piezas cortas, de 5 a 8 minutos, sobre la gente, la historia y los lugares de Robledo. Con investigación previa y cuidando a quien sale en ellas.', url: '/documentales', accion: 'Ver documentales' },
+  { titulo: 'Descubre Robledo', texto: 'Historia y patrimonio, gente del pueblo, lugares y naturaleza. Separamos lo documentado de la tradición oral y la leyenda.', url: '/#descubre', accion: 'Descubrir' },
+  { titulo: 'Directorio local', texto: 'Comercios, artesanos, artistas y asociaciones en un solo sitio, tengan o no local, con su contacto directo.', url: '/directorio', accion: 'Ver el directorio' },
+  { titulo: 'Agenda', texto: 'Lo que pasa en Robledo, día a día, en un calendario fácil de mirar y sin el ruido de los grupos de WhatsApp.', url: '/agenda', accion: 'Ver la agenda' },
+];
+
+const paraNegocios = [
+  { titulo: 'Ficha básica en el directorio', etiqueta: 'Gratis', texto: 'Tu nombre, a qué te dedicas, cómo contactarte y de 1 a 3 fotos. Sirve igual si tienes local o si trabajas desde casa.', boton: 'Pide tu ficha', wa: waFicha },
+];
+
+const masAdelante = ['Fichas destacadas en el directorio', 'Patrocinio de documentales', 'Publicidad y promociones', 'Colaboraciones comerciales', 'Vídeos para empresas', 'Campañas de promoción local'];
+
+const compromisos = [
+  'Toda publicidad o colaboración pagada se señala con claridad.',
+  'El contenido y el interés del pueblo van por delante de los anuncios.',
+  'No inventamos datos, cifras ni testimonios. Si algo no se puede confirmar, lo decimos.',
+  'Nadie sale en una foto o un vídeo sin haber dado su permiso.',
+];
+---
+<BaseLayout
+  titulo={`Qué hacemos | ${c.negocio.nombre}`}
+  descripcion="Documentales, directorio, agenda e historias de Robledo de Chavela. Qué hace Robledo Online por vecinos y visitantes, y cómo pueden participar negocios, artesanos, artistas y asociaciones."
+>
+  <section class="rb-dir-cabecera">
+    <div class="rb-dir-dentro">
+      <p class="rb-antetitulo">Robledo Online</p>
+      <h1>Qué hacemos</h1>
+      <p class="rb-dir-intro">Somos un medio digital independiente de Robledo de Chavela. Contamos sus historias y reunimos en un solo sitio a su gente, sus negocios y lo que pasa cada día.</p>
+      <nav class="rb-dir-indice" aria-label="En esta página">
+        <a href="#para-todos">Para vecinos y visitantes</a>
+        <a href="#para-negocios">Para negocios y asociaciones</a>
+        <a href="#compromisos">Cómo trabajamos</a>
+      </nav>
+    </div>
+  </section>
+
+  <div class="rb-dir-dentro rb-dir-cuerpo">
+    <section id="para-todos" class="rb-qh-bloque" aria-labelledby="tit-para-todos">
+      <h2 id="tit-para-todos" class="rb-docs-titulo">Para vecinos y visitantes <small class="rb-qh-gratis">Siempre gratis</small></h2>
+      <ul class="rb-qh-rejilla">
+        {paraTodos.map((s) => (
+          <li class="rb-qh-tarjeta">
+            <h3>{s.titulo}</h3>
+            <p>{s.texto}</p>
+            <a class="rb-qh-enlace" href={s.url}>{s.accion} →</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="para-negocios" class="rb-qh-bloque" aria-labelledby="tit-para-negocios">
+      <h2 id="tit-para-negocios" class="rb-docs-titulo">Para negocios, artesanos, artistas y asociaciones</h2>
+      <p class="rb-qh-entrada">Queremos que quien vive aquí y quien viene de visita sepa lo que hay en Robledo. Para empezar, aparecer es gratis:</p>
+      <ul class="rb-qh-rejilla rb-qh-rejilla-3">
+        {paraNegocios.map((s) => (
+          <li class="rb-qh-tarjeta rb-qh-servicio">
+            <span class="rb-qh-etiqueta">{s.etiqueta}</span>
+            <h3>{s.titulo}</h3>
+            <p>{s.texto}</p>
+            <a class="rb-boton rb-boton-bosque" href={s.wa.url} {...attrs(s.wa)}>{s.boton} <span aria-hidden="true">→</span></a>
+          </li>
+        ))}
+      </ul>
+      <div class="rb-qh-pronto">
+        <h3>Más adelante</h3>
+        <ul>{masAdelante.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </section>
+
+    <section id="compromisos" class="rb-qh-bloque" aria-labelledby="tit-compromisos">
+      <h2 id="tit-compromisos" class="rb-docs-titulo">Cómo trabajamos</h2>
+      <ul class="rb-qh-compromisos">
+        {compromisos.map((x) => <li>{x}</li>)}
+      </ul>
+    </section>
+  </div>
+
+  <section class="rb-dir-aparece">
+    <div class="rb-dir-dentro">
+      <h2>¿Hablamos?</h2>
+      <p>Cuéntanos qué haces o qué te gustaría. Te respondemos por WhatsApp.</p>
+      <a class="rb-boton rb-boton-terracota" href={waServicios.url} {...attrs(waServicios)}>Escríbenos <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</BaseLayout>

@@ -199,6 +199,7 @@ export function numeroWhatsapp(n: unknown): string {
 // Mensajes de WhatsApp ya escritos para cada botón. «ficha» pide lo mismo que el experimento E1 (MEMORIA.md).
 export const MENSAJES_WHATSAPP = {
   colabora: 'Hola, quiero colaborar con Robledo Online',
+  servicios: 'Hola, quiero información sobre los servicios de Robledo Online.\n\n· Nombre:\n· A qué me dedico:\n· Qué me interesa:',
   ficha: 'Hola, quiero aparecer en el directorio de Robledo Online.\n\n· Nombre:\n· A qué me dedico:\n· Cómo contactarme (teléfono, web o Instagram):\n· ¿Tengo local? (sí / no, y dónde):\n\nTe mando también de 1 a 3 fotos.',
   evento: 'Hola, quiero enviar un evento para la agenda de Robledo Online.\n\n· Qué es:\n· Día y hora:\n· Lugar:\n· Quién lo organiza:\n· Enlace o cartel (si lo hay):',
   historia: 'Hola, conozco una historia, un lugar o una persona de Robledo que podría salir en Robledo Online:',
