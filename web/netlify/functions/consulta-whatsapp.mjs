@@ -1,6 +1,6 @@
 // Guarda en una hoja de Google las consultas del formulario de WhatsApp (ConsultaWhatsapp.astro).
 // Reenvía los datos a un Google Apps Script que tú publicas (ver GUIA-MODULOS.md).
-// Variables (Netlify > Site configuration > Environment variables):
+// Variables (Netlify > Project configuration > Environment variables):
 //   APPS_SCRIPT_URL    dirección de la aplicación web de tu Apps Script
 //   APPS_SCRIPT_TOKEN  contraseña inventada por ti, igual que en el script (márcala como secreta)
 const limpiar = (v, max) => String(v ?? '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, max);

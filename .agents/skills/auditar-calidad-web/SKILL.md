@@ -1,5 +1,5 @@
 ---
-name: web-quality-audit
+name: auditar-calidad-web
 description: Run an evidence-led web quality audit covering performance, accessibility, SEO, best practices, and agentic browsing. Use when asked to "audit my site", "review web quality", "run lighthouse audit", "check page quality", or "optimize my website".
 license: MIT
 metadata:

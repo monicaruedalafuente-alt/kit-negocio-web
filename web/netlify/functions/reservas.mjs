@@ -2,7 +2,7 @@
 // que mira el calendario y crea la reserva. Ver GUIA-MODULOS.md.
 //   GET  ?fecha=AAAA-MM-DD&duracion=60  ->  { huecos: ['09:00', '09:30', ...] }
 //   POST { fecha, hora, duracion, nombre, telefono, email, notas, privacidad }  ->  { ok, precio }
-// Variables (Netlify > Site configuration > Environment variables):
+// Variables (Netlify > Project configuration > Environment variables):
 //   RESERVAS_SCRIPT_URL    dirección de la aplicación web de tu Apps Script
 //   RESERVAS_SCRIPT_TOKEN  contraseña inventada por ti, igual que en el script (márcala como secreta)
 //   SANITY_PROJECT_ID, SANITY_DATASET  ya los tienes: de ahí se leen duraciones, precio y horario

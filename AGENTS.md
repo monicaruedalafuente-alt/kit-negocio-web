@@ -8,10 +8,15 @@ Este repositorio es la base unificada del curso (`COMM0006` / `IFCT029PO`): inte
   1. Ejecuta `node scripts/diagnostico.mjs`, resuelve bloqueos de Windows/antivirus/OneDrive/PowerShell/Mac y ejecuta `npm run instalar`.
   2. **Pregunta #1 obligatoria y sin abrumar:** pregunta primero **solo** si el proyecto es **real o ficticio/de ejemplo** (en proyectos ficticios o arranque inicial, evita cuestionarios largos).
   3. **Diseño y tokens CSS:** pregunta si tiene **web propia o webs de referencia** para extraer paleta, tipografía y tokens CSS (`web/src/styles/` + `web/src/data/negocio.json`) y construir la primera versión visible en `http://localhost:4321`.
+- **Comprobación de carpeta (antes de ejecutar nada en cada sesión):** los comandos y las skills solo funcionan desde la **raíz del kit**, la carpeta `kit-negocio-web` que contiene `package.json`, `web/` y `studio/`. Comprueba en qué carpeta estás:
+  - Si estás en `web/` o `studio/`, vuelve a la raíz (`cd ..`) antes de ejecutar `npm run …`.
+  - Si no estás dentro del kit (por ejemplo en `proyectos`, en la carpeta del usuario o en el escritorio), **no ejecutes `npm`, no instales nada ni crees archivos**. Dile al alumno, en español sencillo: «Estás en una carpeta que no es tu proyecto. En Visual Studio Code ve a *Archivo → Abrir carpeta…*, elige `kit-negocio-web`, abre una terminal nueva y vuelve a abrirme desde ahí».
+  - Si el alumno pregunta en qué carpeta estás, respóndelo con la ruta completa.
 - **Dónde están las skills (13 en total):**
   - `.agents/skills/` *(descubrimiento automático en **Codex CLI** y **Antigravity CLI**)*
   - `.claude/skills/` *(descubrimiento automático en **Claude Code**)*
 - **Memoria del negocio (`MEMORIA.md`):** antes de ejecutar cualquier skill de estrategia, redacción o auditoría, lee `MEMORIA.md` en la raíz del proyecto (si no existe, créala copiando `plantillas/memoria-negocio.md`).
+- **Ficha operativa del alumno:** es un documento aparte, fuera del proyecto, con correos de acceso, estado del segundo factor y métodos de recuperación. No la pidas, no la leas ni la copies a `MEMORIA.md`; si el alumno necesita apoyo con ella, que te cuente solo lo que quiera, sin datos de acceso.
 - **Reglas de rigor y privacidad:**
   - Separa siempre **declarado**, **evidencia** (con fuente y fecha), **inferencia** e **hipótesis**. Nunca inventes cifras, precios, reseñas, certificaciones ni conversaciones reales.
   - Nunca introduzcas datos personales reales de clientes ni secretos (`.env`, tokens, build hooks) en prompts o archivos públicos.

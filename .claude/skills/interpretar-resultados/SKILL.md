@@ -42,4 +42,4 @@ Actualiza `MEMORIA.md`:
 - **Registro de conocimiento**: evidencias nuevas e hipótesis revisadas, cada una con su tipo (declarado, evidencia, inferencia o hipótesis) y si está verificada.
 - **Registro de trabajo** con las próximas acciones.
 
-Si hay que probar otra cosa, sugiere `disenar-experimento`. Si los datos muestran tráfico hacia la web pero pocas consultas o compras, sugiere diagnosticar fugas con `landing-page-conversion-audit` o `auditar-web-seo`.
+Si hay que probar otra cosa, sugiere `disenar-experimento`. Si los datos muestran tráfico hacia la web pero pocas consultas o compras, sugiere diagnosticar fugas con `auditar-conversion-landing` o `auditar-web-seo`.

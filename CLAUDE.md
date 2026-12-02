@@ -1,1 +1,3 @@
 Sigue las instrucciones de [AGENTS.md](AGENTS.md) para trabajar sobre este proyecto (`kit-negocio`). Las 13 skills del curso (empezando por `arrancar-proyecto` cuando el alumno pida instalar y arrancar el repo) están listas en `.claude/skills/` para usar directamente sobre `MEMORIA.md`, Astro y Sanity.
+
+**Antes de ejecutar nada, comprueba la carpeta:** debes estar en la raíz del kit (`kit-negocio-web`, donde están `package.json`, `web/` y `studio/`). Si estás en `web/` o `studio/`, vuelve con `cd ..`. Si estás fuera del kit, no ejecutes `npm` ni crees archivos: pide al alumno que abra la carpeta `kit-negocio-web` en Visual Studio Code (*Archivo → Abrir carpeta…*) y te vuelva a abrir desde ahí. Detalle en la sección 0 de [AGENTS.md](AGENTS.md).

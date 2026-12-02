@@ -1,5 +1,5 @@
 // Da de alta a un contacto en tu lista de Brevo. Recibe el formulario de la newsletter (Newsletter.astro).
-// Variables (Netlify > Site configuration > Environment variables):
+// Variables (Netlify > Project configuration > Environment variables):
 //   BREVO_API_KEY      clave de API de Brevo (márcala como secreta)
 //   BREVO_LIST_ID      número de la lista donde se guardan los contactos
 //   BREVO_DOI_TEMPLATE_ID   (opcional) número de la plantilla de doble confirmación; si lo pones,

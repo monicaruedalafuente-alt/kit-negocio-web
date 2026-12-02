@@ -34,7 +34,7 @@ Antes de empezar, mira arriba a la derecha de Google que estás en **la cuenta q
 
 ### 2. Conectarlo a Netlify
 
-En Netlify: **Site configuration → Environment variables**, añade:
+En Netlify: **Project configuration → Environment variables**, añade:
 
 | Variable | Valor |
 |---|---|
@@ -106,7 +106,7 @@ Antes de empezar, comprueba arriba a la derecha que estás en **la cuenta de Goo
 
 ### 2. Conectarlo a Netlify
 
-En Netlify: **Site configuration → Environment variables**, añade:
+En Netlify: **Project configuration → Environment variables**, añade:
 
 | Variable | Valor |
 |---|---|

@@ -135,7 +135,7 @@ En tu ordenador, los cambios que publiques en el panel se ven al **recargar la p
 ## 6. Netlify: publica tu web
 
 1. Entra en <https://www.netlify.com> y regístrate con **GitHub**.
-2. Pulsa **Add new site → Import an existing project**, elige **GitHub** y selecciona **tu copia** `kit-negocio-web`.
+2. Pulsa **Add new project → Import an existing project**, elige **GitHub** y selecciona **tu copia** `kit-negocio-web`.
 3. No cambies la configuración de compilación: ya viene en el archivo `netlify.toml` del proyecto.
 4. Antes de desplegar, abre **Add environment variables** y añade estas tres. No marques «Contains secret values»:
 
@@ -146,13 +146,14 @@ En tu ordenador, los cambios que publiques en el panel se ven al **recargar la p
    | `SITE_URL` | la dirección de tu web, sin barra final (si aún no la sabes, mira el paso siguiente) |
 
 5. Pulsa **Deploy**. Cuando termine, Netlify te da una dirección del tipo `https://nombre.netlify.app`.
-6. Si `SITE_URL` no coincide con esa dirección, corrígela en **Site configuration → Environment variables** y lanza otro despliegue: **Deploys → Trigger deploy → Deploy site**. Las variables solo se aplican a los despliegues nuevos.
+6. Si `SITE_URL` no coincide con esa dirección, corrígela en **Project configuration → Environment variables** y lanza otro despliegue: **Deploys → Trigger deploy → Deploy site**. Las variables solo se aplican a los despliegues nuevos.
+7. Entra en la pestaña **Forms** (menú izquierdo) y, si aparece el botón **Enable form detection**, púlsalo una vez y vuelve a lanzar un despliegue (**Deploys → Trigger deploy → Deploy site**) para que Netlify recoja los envíos del formulario de contacto.
 
 ## 7. Que la web se actualice sola al publicar
 
 Sin este paso, la web no se entera de que has pulsado **Publish** en el panel y tendrías que relanzar el despliegue a mano. Se conectan Netlify y Sanity con un enlace:
 
-1. En Netlify, abre tu sitio y ve a **Site configuration → Build & deploy → Build hooks → Add build hook**. Ponle de nombre `Sanity` y elige la rama `main`. Copia la dirección que te da (empieza por `https://api.netlify.com/build_hooks/`).
+1. En Netlify, abre tu proyecto y ve a **Project configuration → Developer settings → Build hooks → Add build hook**. Ponle de nombre `Sanity` y elige la rama `main`. Copia la dirección que te da (empieza por `https://api.netlify.com/build_hooks/`).
 2. En <https://www.sanity.io/manage>, abre tu proyecto y ve a **API → Webhooks → Create webhook**. Rellena:
 
    | Campo | Valor |
@@ -177,7 +178,7 @@ La dirección del build hook es como una contraseña: quien la tenga puede lanza
 - [ ] En tu ordenador, `npm run empezar` abre la web en <http://localhost:4321> con el contenido de tu panel, no el de ejemplo.
 - [ ] La web publicada en Netlify carga y muestra el contenido de tu panel, no el de ejemplo.
 - [ ] Cambias un texto en el panel, pulsas **Publish** y la web lo muestra al terminar el despliegue automático.
-- [ ] Envías una consulta desde el formulario y aparece en Netlify, pestaña **Forms**.
+- [ ] Envías una consulta desde el formulario y aparece en Netlify, pestaña **Forms** *(con `Form detection` activado)*.
 
 ## Newsletter con Brevo (opcional)
 
@@ -191,7 +192,7 @@ El formulario de suscripción viene preparado pero apagado. Para activarlo:
    - No actives el aviso «Activar bloqueo de IPs no autorizadas»: las funciones de Netlify no tienen IP fija y Brevo rechazaría todas las altas.
    - Aunque pongas «Sin vencimiento», la clave caduca tras 90 días sin usarse. Si pasa ese tiempo sin suscripciones, genera otra y actualízala en Netlify.
 4. Recomendado: crea la plantilla de **doble confirmación** en Brevo (la persona recibe un email y confirma que quiere suscribirse) y anota su ID. Si con la doble confirmación falla el alta, da también permiso a la clave en **Emails transaccionales**.
-5. En Netlify, **Site configuration → Environment variables**, añade:
+5. En Netlify, **Project configuration → Environment variables**, añade:
 
    | Variable | Valor |
    |---|---|
@@ -206,7 +207,7 @@ Nunca pegues la clave de API en un archivo del proyecto ni en el panel: solo en 
 
 ## Dominio propio (opcional)
 
-Puedes comprar un dominio donde quieras y conectarlo en Netlify: **Site configuration → Domain management → Add a domain**. Después cambia `SITE_URL` por la dirección final y vuelve a desplegar.
+Puedes comprar un dominio donde quieras y conectarlo en Netlify: **Domain management → Add a domain**. Después cambia `SITE_URL` por la dirección final y vuelve a desplegar.
 
 ## Si algo falla
 
