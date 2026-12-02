@@ -1,0 +1,56 @@
+---
+// «Dónde comer y dónde dormir»: página para visitantes. Saca del directorio solo las fichas con permiso de tipo
+// Hostelería y Alojamiento (ver COMER_Y_DORMIR en lib/contenido.ts). No se inventa ningún negocio: si un bloque
+// está vacío, invita a pedir la ficha por WhatsApp.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TarjetaFicha from '../components/robledo/TarjetaFicha.astro';
+import IconoFamilia from '../components/robledo/IconoFamilia.astro';
+import { getContenido, enlaceWhatsapp, COMER_Y_DORMIR } from '../lib/contenido';
+const c = await getContenido();
+const bloques = COMER_Y_DORMIR.map((b) => ({
+  ...b,
+  fichas: c.directorio
+    .filter((x) => (b.tipos as readonly string[]).includes(x.tipo))
+    .sort((a, b2) => a.nombre.localeCompare(b2.nombre, 'es')),
+}));
+const wa = enlaceWhatsapp(c, 'ficha');
+const waAttrs = wa.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+---
+<BaseLayout
+  titulo={`Dónde comer y dónde dormir en Robledo de Chavela | ${c.negocio.nombre}`}
+  descripcion="Bares, restaurantes y alojamientos de Robledo de Chavela, con su contacto directo. Para quien viene de visita."
+>
+  <section class="rb-dir-cabecera">
+    <div class="rb-dir-dentro">
+      <p class="rb-antetitulo">Si vienes de visita</p>
+      <h1>Dónde comer y dónde dormir en Robledo</h1>
+      <p class="rb-dir-intro">Bares, restaurantes y alojamientos del pueblo, con su contacto directo. Solo salen quienes nos han dado permiso.</p>
+    </div>
+  </section>
+
+  <div class="rb-dir-dentro rb-dir-cuerpo">
+    <nav class="rb-cyd-saltos" aria-label="En esta página">
+      {bloques.map((b) => <a href={`#${b.clave}`}>{b.titulo}</a>)}
+    </nav>
+
+    {bloques.map((b) => (
+      <section id={b.clave} class="rb-dir-grupo rb-fam-comercios" aria-labelledby={`tit-${b.clave}`}>
+        <h2 id={`tit-${b.clave}`}>
+          {b.titulo}
+          <small>{b.fichas.length === 0 ? 'Muy pronto' : b.fichas.length === 1 ? '1 sitio' : `${b.fichas.length} sitios`}</small>
+        </h2>
+        <div class="rb-dir-fichas">
+          {b.fichas.map((x) => <TarjetaFicha ficha={x} />)}
+          <a class="rb-dir-hueco" href={wa.url} {...waAttrs}>
+            <span class="rb-dir-fam-icono"><IconoFamilia clave="comercios" /></span>
+            <strong>{b.fichas.length === 0 ? b.vacio : '¿Falta tu negocio?'}</strong>
+            <span>¿Tienes un {b.clave === 'comer' ? 'bar o restaurante' : 'alojamiento'} en Robledo? La ficha básica es gratuita.</span>
+            <span class="rb-dir-hueco-accion">Pide tu ficha →</span>
+          </a>
+        </div>
+      </section>
+    ))}
+
+    <p class="rb-dir-visita">¿Buscas otra cosa? <a href="/directorio">Ver todo el directorio →</a> · <a href="/agenda">Qué hay esta semana →</a></p>
+  </div>
+</BaseLayout>

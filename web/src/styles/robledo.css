@@ -352,3 +352,10 @@ a.rb-tarjeta:hover h3 { text-decoration: underline; text-underline-offset: 4px; 
 .rb-dir-hueco-accion { margin-top: auto; font-weight: 600; color: var(--fam); }
 .rb-dir-grupo[hidden] { display: none; }
 @media (min-width: 60rem) { .rb-dir-familias { grid-template-columns: minmax(0, .55fr) repeat(4, minmax(0, 1fr)); } .rb-dir-fam { padding: 1rem .9rem; column-gap: .65rem; } }
+
+/* Enlace para visitantes en /directorio y saltos en /comer-y-dormir */
+.rb-dir-visita { margin: 1.25rem 0 0; font-family: var(--rb-serifa); font-size: 1.1rem; }
+.rb-dir-visita a { color: var(--rb-terracota); font-weight: 600; }
+.rb-cyd-saltos { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 2rem; }
+.rb-cyd-saltos a { padding: .45rem 1.1rem; border-radius: 999px; border: 1px solid var(--rb-oliva); color: var(--rb-bosque); text-decoration: none; font-weight: 600; }
+.rb-cyd-saltos a:hover { background: var(--rb-beige); }

@@ -68,7 +68,7 @@ export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'en
   resenas: ResenasConfig;
 };
 
-const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', 'agenda', 'documentales', 'descubre', '404']);
+const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', 'comer-y-dormir', 'agenda', 'documentales', 'descubre', '404']);
 
 export const temas: Record<string, { principal: string; oscuro: string; suave: string }> = {
   verde: { principal: '#2f842b', oscuro: '#1b3a1a', suave: '#f0f7ec' },
@@ -300,10 +300,16 @@ export function icsEvento(e: Evento, dominio: string): string {
   return lineas.map(plegar).join('\r\n') + '\r\n';
 }
 
-// Las 4 familias del directorio (portada y /directorio). «Comercios» reúne también hostelería y servicios.
+// Página /comer-y-dormir (para visitantes): qué tipos de ficha salen en cada bloque.
+export const COMER_Y_DORMIR = [
+  { clave: 'comer', titulo: 'Dónde comer', tipos: ['hosteleria'], vacio: 'Aún no hay bares ni restaurantes en el directorio' },
+  { clave: 'dormir', titulo: 'Dónde dormir', tipos: ['alojamiento'], vacio: 'Aún no hay alojamientos en el directorio' },
+] as const;
+
+// Las 4 familias del directorio (portada y /directorio). «Comercios» reúne también hostelería, alojamientos y servicios.
 // El tipo concreto de cada ficha (Hostelería, Profesional…) se sigue viendo en su etiqueta.
 export const FAMILIAS_DIRECTORIO = [
-  { clave: 'comercios', nombre: 'Comercios', singular: 'comercio', tipos: ['comercio', 'hosteleria', 'profesional'], descripcion: 'Tiendas, bares, restaurantes y servicios' },
+  { clave: 'comercios', nombre: 'Comercios', singular: 'comercio', tipos: ['comercio', 'hosteleria', 'alojamiento', 'profesional'], descripcion: 'Tiendas, bares, restaurantes, alojamientos y servicios' },
   { clave: 'artesanos', nombre: 'Artesanos', singular: 'artesano o artesana', tipos: ['artesano'], descripcion: 'Oficios y piezas hechas a mano' },
   { clave: 'artistas', nombre: 'Artistas', singular: 'artista', tipos: ['artista'], descripcion: 'Pintura, música, fotografía, escritura…' },
   { clave: 'asociaciones', nombre: 'Asociaciones', singular: 'asociación', tipos: ['asociacion'], descripcion: 'Culturales, vecinales, deportivas…' },
@@ -312,7 +318,7 @@ export type FamiliaDirectorio = (typeof FAMILIAS_DIRECTORIO)[number];
 export const familiaDeTipo = (tipo: string) => FAMILIAS_DIRECTORIO.find((f) => (f.tipos as readonly string[]).includes(tipo)) ?? FAMILIAS_DIRECTORIO[0];
 
 export const nombresTipoDirectorio: Record<string, string> = {
-  comercio: 'Comercio', hosteleria: 'Hostelería', profesional: 'Profesional', artesano: 'Artesanía', artista: 'Arte', asociacion: 'Asociación',
+  comercio: 'Comercio', hosteleria: 'Hostelería', alojamiento: 'Alojamiento', profesional: 'Profesional', artesano: 'Artesanía', artista: 'Arte', asociacion: 'Asociación',
 };
 
 // Rellena lo que falte en una entrada para que la web nunca se rompa

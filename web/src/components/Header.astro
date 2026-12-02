@@ -16,7 +16,9 @@ const hijosDocumentales: Enlace[] = [
 ];
 const hijosDescubre: Enlace[] = [...c.descubre]
   .sort((a, b) => a.orden - b.orden)
-  .map((x) => ({ url: urlDescubre(x), texto: x.titulo }));
+  .map((x) => ({ url: urlDescubre(x), texto: x.titulo }))
+  // Página fija para visitantes (sale de las fichas de Hostelería y Alojamiento del directorio)
+  .concat({ url: '/comer-y-dormir', texto: 'Dónde comer y dormir' });
 
 const enlaces: Enlace[] = [
   { url: '/', texto: 'Inicio' },
@@ -29,7 +31,7 @@ const enlaces: Enlace[] = [
   { url: '/#colabora', texto: 'Colabora' },
 ];
 const ruta = pathname.replace(/\/$/, '');
-const actual = (url: string) => url === ruta || (url === '/' && esInicio) || (url === '/#descubre' && ruta.startsWith('/descubre/'));
+const actual = (url: string) => url === ruta || (url === '/' && esInicio) || (url === '/#descubre' && (ruta.startsWith('/descubre/') || ruta === '/comer-y-dormir'));
 const externo = (e: Enlace) => (e.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 ---
 <header class:list={['rb-cabecera', { 'rb-cabecera-sobre': esInicio }]}>

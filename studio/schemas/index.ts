@@ -783,7 +783,8 @@ const tarjetaDescubre = defineType({
 
 const TIPOS_DIRECTORIO = [
   { title: 'Comercio', value: 'comercio' },
-  { title: 'Hostelería', value: 'hosteleria' },
+  { title: 'Hostelería (bar, restaurante, cafetería)', value: 'hosteleria' },
+  { title: 'Alojamiento (casa rural, hotel, apartamento)', value: 'alojamiento' },
   { title: 'Profesional o servicio', value: 'profesional' },
   { title: 'Artesano/a', value: 'artesano' },
   { title: 'Artista', value: 'artista' },

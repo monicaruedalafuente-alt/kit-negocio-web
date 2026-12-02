@@ -4,7 +4,8 @@
 // además filtran. Las familias sin fichas invitan a pedir la ficha (no se inventa ningún negocio).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import IconoFamilia from '../components/robledo/IconoFamilia.astro';
-import { getContenido, nombresTipoDirectorio, enlaceWhatsapp, FAMILIAS_DIRECTORIO } from '../lib/contenido';
+import TarjetaFicha from '../components/robledo/TarjetaFicha.astro';
+import { getContenido, enlaceWhatsapp, FAMILIAS_DIRECTORIO } from '../lib/contenido';
 const c = await getContenido();
 const t = c.textos.directorio;
 const familias = FAMILIAS_DIRECTORIO.map((f) => ({
@@ -14,7 +15,6 @@ const familias = FAMILIAS_DIRECTORIO.map((f) => ({
     .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
 }));
 const total = c.directorio.length;
-const telefonoEnlace = (tel: string) => `tel:${tel.replace(/[^\d+]/g, '')}`;
 const wa = enlaceWhatsapp(c, 'ficha');
 const fuera = { target: '_blank', rel: 'noopener noreferrer' };
 const waAttrs = wa.externo ? fuera : {};
@@ -47,6 +47,7 @@ const cuenta = (n: number) => (n === 0 ? 'Muy pronto' : n === 1 ? '1 ficha' : `$
         </a>
       ))}
     </nav>
+    <p class="rb-dir-visita">¿Vienes de visita? <a href="/comer-y-dormir">Mira dónde comer y dónde dormir en Robledo →</a></p>
   </div>
 
   <div id="fichas" class="rb-dir-dentro rb-dir-cuerpo">
@@ -58,24 +59,7 @@ const cuenta = (n: number) => (n === 0 ? 'Muy pronto' : n === 1 ? '1 ficha' : `$
           <small>{cuenta(f.fichas.length)}</small>
         </h2>
         <div class="rb-dir-fichas">
-          {f.fichas.map((x) => (
-            <article class="rb-dir-ficha">
-              {x.imagen && <img src={x.imagen} alt={x.alt} width="400" height="400" loading="lazy" />}
-              <div>
-                <h3>{x.nombre}</h3>
-                <p class="rb-dir-etiquetas">
-                  <span class="rb-dir-tipo">{nombresTipoDirectorio[x.tipo] ?? f.nombre}</span>
-                  <span>{x.conLocal ? 'Con local' : 'Sin local'}</span>
-                </p>
-                {x.descripcion && <p>{x.descripcion}</p>}
-                <ul class="rb-dir-contacto">
-                  {x.telefono && <li><a href={telefonoEnlace(x.telefono)}>{x.telefono}</a></li>}
-                  {x.web && <li><a href={x.web} {...fuera}>Web</a></li>}
-                  {x.instagram && <li><a href={x.instagram} {...fuera}>Instagram</a></li>}
-                </ul>
-              </div>
-            </article>
-          ))}
+          {f.fichas.map((x) => <TarjetaFicha ficha={x} tipoPorDefecto={f.nombre} />)}
           <a class="rb-dir-hueco" href={wa.url} {...waAttrs}>
             <span class="rb-dir-fam-icono"><IconoFamilia clave={f.clave} /></span>
             <strong>{f.fichas.length === 0 ? `Aún no hay ${f.nombre.toLowerCase()}` : '¿Falta alguien?'}</strong>
