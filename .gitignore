@@ -4,3 +4,4 @@ dist
 .env
 .mcp.json
 web/imagenes/
+studio/semilla.ndjson
