@@ -179,6 +179,7 @@ export default defineConfig({
             grupo(S, 'grupo-negocio', '1. Robledo Online y portada', [
               itemUnico(S, 'negocio'),
               itemUnico(S, 'portada'),
+              itemUnico(S, 'sobre'),
             ]),
             grupo(S, 'grupo-documentales', '2. Documentales', [
               itemTextos(S, 'documentales'),
@@ -212,7 +213,6 @@ export default defineConfig({
               itemUnico(S, 'legal'),
             ]),
             grupo(S, 'grupo-otras', '9. Otras opciones del kit (sin usar)', [
-              itemUnico(S, 'sobre'),
               itemUnico(S, 'resenas'),
               S.documentTypeListItem('servicio').title('Servicios'),
               S.documentTypeListItem('seccion').title('Secciones extra de la portada'),
