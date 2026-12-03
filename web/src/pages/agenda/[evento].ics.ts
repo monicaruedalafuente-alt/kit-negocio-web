@@ -9,7 +9,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
 
 export const GET: APIRoute = ({ props, site }) => {
   const e = props.e as Evento;
-  return new Response(icsEvento(e, site?.host ?? 'robledoonline.com'), {
+  return new Response(icsEvento(e, site?.host ?? 'robledoonline.es'), {
     headers: { 'Content-Type': 'text/calendar; charset=utf-8' },
   });
 };
