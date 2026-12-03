@@ -2,6 +2,8 @@
 // Directorio local completo: solo fichas con permiso para publicar, en 4 familias (Comercios, Artesanos, Artistas,
 // Asociaciones), cada una con su icono y su color. Las tarjetas de arriba llevan a cada familia y, con JavaScript,
 // además filtran. Las familias sin fichas invitan a pedir la ficha (no se inventa ningún negocio).
+// El enlace a «Dónde comer y dónde dormir» solo sale si hay alguna ficha de hostelería o alojamiento.
+// Abajo: qué datos hacen falta para la ficha (los mismos que pide el mensaje de WhatsApp) y el horario de respuesta.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import IconoFamilia from '../components/robledo/IconoFamilia.astro';
 import TarjetaFicha from '../components/robledo/TarjetaFicha.astro';
@@ -15,6 +17,8 @@ const familias = FAMILIAS_DIRECTORIO.map((f) => ({
     .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
 }));
 const total = c.directorio.length;
+const hayComerDormir = c.directorio.some((x) => x.tipo === 'hosteleria' || x.tipo === 'alojamiento');
+const horario = c.portada.horarioMensajes;
 const wa = enlaceWhatsapp(c, 'ficha');
 const fuera = { target: '_blank', rel: 'noopener noreferrer' };
 const waAttrs = wa.externo ? fuera : {};
@@ -47,7 +51,7 @@ const cuenta = (n: number) => (n === 0 ? 'Muy pronto' : n === 1 ? '1 ficha' : `$
         </a>
       ))}
     </nav>
-    <p class="rb-dir-visita">¿Vienes de visita? <a href="/comer-y-dormir">Mira dónde comer y dónde dormir en Robledo →</a></p>
+    {hayComerDormir && <p class="rb-dir-visita">¿Vienes de visita? <a href="/comer-y-dormir">Mira dónde comer y dónde dormir en Robledo →</a></p>}
   </div>
 
   <div id="fichas" class="rb-dir-dentro rb-dir-cuerpo">
@@ -63,7 +67,7 @@ const cuenta = (n: number) => (n === 0 ? 'Muy pronto' : n === 1 ? '1 ficha' : `$
           <a class="rb-dir-hueco" href={wa.url} {...waAttrs}>
             <span class="rb-dir-fam-icono"><IconoFamilia clave={f.clave} /></span>
             <strong>{f.fichas.length === 0 ? `Aún no hay ${f.nombre.toLowerCase()}` : '¿Falta alguien?'}</strong>
-            <span>¿Eres {f.singular} de Robledo? Tu ficha es gratuita, también sin local.</span>
+            <span>{f.pregunta} Tu ficha es gratuita, también sin local.</span>
             <span class="rb-dir-hueco-accion">Pide tu ficha →</span>
           </a>
         </div>
@@ -74,8 +78,9 @@ const cuenta = (n: number) => (n === 0 ? 'Muy pronto' : n === 1 ? '1 ficha' : `$
   <section class="rb-dir-aparece">
     <div class="rb-dir-dentro">
       <h2>¿Quieres aparecer en el directorio?</h2>
-      <p>La ficha básica es gratuita, también si no tienes local.</p>
+      <p>La ficha básica es gratuita, también si no tienes local. Solo necesito tu nombre, a qué te dedicas, cómo contactarte y de 1 a 3 fotos.</p>
       {t.textoBoton && <a class="rb-boton rb-boton-terracota" href={wa.url} {...waAttrs}>{t.textoBoton} <span aria-hidden="true">→</span></a>}
+      {horario && <p class="rb-qh-horario">{horario}</p>}
     </div>
   </section>
 </BaseLayout>

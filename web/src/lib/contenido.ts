@@ -311,10 +311,10 @@ export const COMER_Y_DORMIR = [
 // Las 4 familias del directorio (portada y /directorio). «Comercios» reúne también hostelería, alojamientos y servicios.
 // El tipo concreto de cada ficha (Hostelería, Profesional…) se sigue viendo en su etiqueta.
 export const FAMILIAS_DIRECTORIO = [
-  { clave: 'comercios', nombre: 'Comercios', singular: 'comercio', tipos: ['comercio', 'hosteleria', 'alojamiento', 'profesional'], descripcion: 'Tiendas, bares, restaurantes, alojamientos y servicios' },
-  { clave: 'artesanos', nombre: 'Artesanos', singular: 'artesano o artesana', tipos: ['artesano'], descripcion: 'Oficios y piezas hechas a mano' },
-  { clave: 'artistas', nombre: 'Artistas', singular: 'artista', tipos: ['artista'], descripcion: 'Pintura, música, fotografía, escritura…' },
-  { clave: 'asociaciones', nombre: 'Asociaciones', singular: 'asociación', tipos: ['asociacion'], descripcion: 'Culturales, vecinales, deportivas…' },
+  { clave: 'comercios', nombre: 'Comercios', pregunta: '¿Tienes un comercio en Robledo?', tipos: ['comercio', 'hosteleria', 'alojamiento', 'profesional'], descripcion: 'Tiendas, bares, restaurantes, alojamientos y servicios' },
+  { clave: 'artesanos', nombre: 'Artesanos', pregunta: '¿Haces artesanía en Robledo?', tipos: ['artesano'], descripcion: 'Oficios y piezas hechas a mano' },
+  { clave: 'artistas', nombre: 'Artistas', pregunta: '¿Eres artista de Robledo?', tipos: ['artista'], descripcion: 'Pintura, música, fotografía, escritura…' },
+  { clave: 'asociaciones', nombre: 'Asociaciones', pregunta: '¿Formas parte de una asociación de Robledo?', tipos: ['asociacion'], descripcion: 'Culturales, vecinales, deportivas…' },
 ] as const;
 export type FamiliaDirectorio = (typeof FAMILIAS_DIRECTORIO)[number];
 export const familiaDeTipo = (tipo: string) => FAMILIAS_DIRECTORIO.find((f) => (f.tipos as readonly string[]).includes(tipo)) ?? FAMILIAS_DIRECTORIO[0];
