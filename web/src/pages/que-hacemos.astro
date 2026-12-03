@@ -2,18 +2,22 @@
 // «Qué hacemos»: explica qué es Robledo Online y sus servicios (MEMORIA.md, Negocio → Modelo).
 // Textos fijos en la página (no son campos de Sanity). Sin precios, sin cifras de audiencia y sin promesas de
 // resultados: no hay ningún dato confirmado. Los servicios de pago van todos en «Más adelante» (decisión de Mónica, 02/12/2026).
+// No promete lo que aún no hay: si no hay documentales publicados, la tarjeta dice «Próximamente» y no lleva enlace.
+// Lo que hace Mónica va en primera persona, como en «Quiénes somos». Debajo de los botones de WhatsApp sale el horario de la portada.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getContenido, enlaceWhatsapp } from '../lib/contenido';
 const c = await getContenido();
 const waFicha = enlaceWhatsapp(c, 'ficha');
-const waServicios = enlaceWhatsapp(c, 'servicios');
+const waContacto = enlaceWhatsapp(c, 'contacto');
+const horario = c.portada.horarioMensajes;
+const hayDocumentales = c.documentales.length > 0;
 const attrs = (e: { externo: boolean }) => (e.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 
 const paraTodos = [
-  { titulo: 'Documentales', texto: 'Piezas cortas, de 5 a 8 minutos, sobre la gente, la historia y los lugares de Robledo. Con investigación previa y cuidando a quien sale en ellas.', url: '/documentales', accion: 'Ver documentales' },
+  { titulo: 'Documentales', etiqueta: hayDocumentales ? '' : 'Próximamente', texto: 'Piezas cortas, de 5 a 8 minutos, sobre la gente, la historia y los lugares de Robledo. Con investigación previa y cuidando a quien sale en ellas.', url: hayDocumentales ? '/documentales' : '', accion: 'Ver documentales' },
   { titulo: 'Descubre Robledo', texto: 'Historia y patrimonio, gente del pueblo, lugares y naturaleza. Separamos lo documentado de la tradición oral y la leyenda.', url: '/#descubre', accion: 'Descubrir' },
-  { titulo: 'Directorio local', texto: 'Comercios, artesanos, artistas y asociaciones en un solo sitio, tengan o no local, con su contacto directo.', url: '/directorio', accion: 'Ver el directorio' },
-  { titulo: 'Agenda', texto: 'Lo que pasa en Robledo, día a día, en un calendario fácil de mirar y sin el ruido de los grupos de WhatsApp.', url: '/agenda', accion: 'Ver la agenda' },
+  { titulo: 'Directorio local', texto: 'Comercios, artesanos, artistas y asociaciones en un solo sitio, tengan o no local, con su contacto directo. Estamos empezando: ya puedes pedir tu ficha.', url: '/directorio', accion: 'Ver el directorio' },
+  { titulo: 'Agenda', texto: 'Lo que pasa en Robledo, en un calendario fácil de mirar y sin el ruido de los grupos de WhatsApp.', url: '/agenda', accion: 'Ver la agenda' },
 ];
 
 const paraNegocios = [
@@ -48,13 +52,14 @@ const compromisos = [
 
   <div class="rb-dir-dentro rb-dir-cuerpo">
     <section id="para-todos" class="rb-qh-bloque" aria-labelledby="tit-para-todos">
-      <h2 id="tit-para-todos" class="rb-docs-titulo">Para vecinos y visitantes <small class="rb-qh-gratis">Siempre gratis</small></h2>
+      <h2 id="tit-para-todos" class="rb-docs-titulo">Para vecinos y visitantes <small class="rb-qh-gratis">Gratis</small></h2>
       <ul class="rb-qh-rejilla">
         {paraTodos.map((s) => (
           <li class="rb-qh-tarjeta">
+            {s.etiqueta && <span class="rb-qh-etiqueta">{s.etiqueta}</span>}
             <h3>{s.titulo}</h3>
             <p>{s.texto}</p>
-            <a class="rb-qh-enlace" href={s.url}>{s.accion} →</a>
+            {s.url && <a class="rb-qh-enlace" href={s.url}>{s.accion} →</a>}
           </li>
         ))}
       </ul>
@@ -62,7 +67,7 @@ const compromisos = [
 
     <section id="para-negocios" class="rb-qh-bloque" aria-labelledby="tit-para-negocios">
       <h2 id="tit-para-negocios" class="rb-docs-titulo">Para negocios, artesanos, artistas y asociaciones</h2>
-      <p class="rb-qh-entrada">Queremos que quien vive aquí y quien viene de visita sepa lo que hay en Robledo. Para empezar, aparecer es gratis:</p>
+      <p class="rb-qh-entrada">Quiero que quien vive aquí y quien viene de visita sepa lo que hay en Robledo. Para empezar, aparecer es gratis:</p>
       <ul class="rb-qh-rejilla rb-qh-rejilla-3">
         {paraNegocios.map((s) => (
           <li class="rb-qh-tarjeta rb-qh-servicio">
@@ -70,6 +75,7 @@ const compromisos = [
             <h3>{s.titulo}</h3>
             <p>{s.texto}</p>
             <a class="rb-boton rb-boton-bosque" href={s.wa.url} {...attrs(s.wa)}>{s.boton} <span aria-hidden="true">→</span></a>
+            {horario && <p class="rb-qh-horario">{horario}</p>}
           </li>
         ))}
       </ul>
@@ -90,8 +96,9 @@ const compromisos = [
   <section class="rb-dir-aparece">
     <div class="rb-dir-dentro">
       <h2>¿Hablamos?</h2>
-      <p>Cuéntanos qué haces o qué te gustaría. Te respondemos por WhatsApp.</p>
-      <a class="rb-boton rb-boton-terracota" href={waServicios.url} {...attrs(waServicios)}>Escríbenos <span aria-hidden="true">→</span></a>
+      <p>Cuéntame qué haces o qué te gustaría. Te respondo por WhatsApp.</p>
+      <a class="rb-boton rb-boton-terracota" href={waContacto.url} {...attrs(waContacto)}>Escríbeme <span aria-hidden="true">→</span></a>
+      {horario && <p class="rb-qh-horario">{horario}</p>}
     </div>
   </section>
 </BaseLayout>
