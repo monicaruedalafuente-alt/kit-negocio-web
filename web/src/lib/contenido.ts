@@ -134,7 +134,7 @@ const consulta = `{
   "documentales": *[_type == "documental" && defined(titulo)] | order(fecha desc){titulo, resumen, duracion, fecha, "imagen": imagen.asset->url, "alt": imagen.alt, urlVideo, destacado},
   "descubre": *[_type == "tarjetaDescubre" && defined(titulo)] | order(orden asc){orden, titulo, descripcion, icono, "imagen": imagen.asset->url, "alt": imagen.alt, enlace},
   "directorio": *[_type == "fichaDirectorio" && autorizado == true && defined(nombre)] | order(nombre asc){nombre, tipo, descripcion, conLocal, telefono, web, instagram, "imagen": imagen.asset->url, "alt": imagen.alt},
-  "agenda": *[_type == "evento" && defined(titulo) && defined(fecha)] | order(fecha asc){titulo, fecha, fin, categoria, lugar, organiza, descripcion, enlace}
+  "agenda": *[_type == "evento" && defined(titulo) && defined(fecha)] | order(fecha asc){titulo, fecha, fin, todoElDia, categoria, lugar, organiza, descripcion, enlace}
 }`;
 
 // Robledo Online: rellena lo que falte en cada sección para que la web nunca se rompa
@@ -172,7 +172,13 @@ const normalizarFicha = (x: any): FichaDirectorio => ({
   telefono: s(x.telefono), web: enlaceValido(x.web), instagram: enlaceValido(x.instagram),
   imagen: optimizada(x.imagen, 'w=400&h=400&fit=crop&auto=format'), alt: s(x.alt),
 });
-const normalizarEvento = (x: any): Evento => ({
+// «Todo el día»: la fecha (y el fin) pasan a AAAA-MM-DD, sin hora; así la web no enseña hora y el calendario guarda el día entero.
+const normalizarEvento = (x: any): Evento => {
+  const fecha = x.todoElDia && s(x.fecha) ? diaMadrid(s(x.fecha)) : s(x.fecha);
+  const fin = x.todoElDia && s(x.fin) ? diaMadrid(s(x.fin)) : s(x.fin);
+  return normalizarEventoBase({ ...x, fecha, fin });
+};
+const normalizarEventoBase = (x: any): Evento => ({
   titulo: s(x.titulo), fecha: s(x.fecha), fin: s(x.fin) > s(x.fecha) ? s(x.fin) : '',
   categoria: CATEGORIAS_EVENTO.some((k) => k.valor === x.categoria) ? x.categoria : 'otros', lugar: s(x.lugar), organiza: s(x.organiza), descripcion: s(x.descripcion), enlace: enlaceValido(x.enlace),
 });

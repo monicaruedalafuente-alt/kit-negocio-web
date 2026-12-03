@@ -78,6 +78,7 @@ const datosEventos = eventos.map((e) => ({
   url: e.enlace || new URL(`/agenda#ev-${idEvento(e)}`, Astro.site).href,
 }));
 const wa = enlaceWhatsapp(c, 'evento');
+const horario = c.portada.horarioMensajes;
 ---
 <BaseLayout
   titulo={`Agenda de Robledo de Chavela | ${c.negocio.nombre}`}
@@ -172,8 +173,9 @@ const wa = enlaceWhatsapp(c, 'evento');
   <section class="rb-dir-aparece">
     <div class="rb-dir-dentro">
       <h2>¿Organizas algo en Robledo?</h2>
-      <p>Mándanos tu evento y lo publicamos en la agenda. Es gratis.</p>
+      <p>Mándame tu evento y lo añado a la agenda. Es gratis. Solo necesito qué es, día y hora, lugar, quién lo organiza y, si lo hay, el cartel o un enlace.</p>
       {t.textoBoton && <a class="rb-boton rb-boton-terracota" href={wa.url} {...(wa.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{t.textoBoton} <span aria-hidden="true">→</span></a>}
+      {horario && <p class="rb-qh-horario">{horario}</p>}
     </div>
   </section>
 </BaseLayout>

@@ -824,6 +824,9 @@ const evento = defineType({
   fields: [
     texto('titulo', 'Título', { validation: (r) => r.required() }),
     defineField({ name: 'fecha', title: 'Fecha y hora', type: 'datetime', validation: (r) => r.required() }),
+    interruptor('todoElDia', 'Todo el día (sin hora)', false, {
+      description: 'Márcalo cuando no hay hora, por ejemplo un plazo «hasta el día X». En la web no sale la hora y en el calendario del móvil se guarda como día completo.',
+    }),
     defineField({
       name: 'fin', title: 'Fecha y hora de fin (opcional)', type: 'datetime',
       description: 'Sirve para el botón «Añadir a mi calendario». Si lo dejas vacío, en el calendario solo se marca la hora de inicio.',
