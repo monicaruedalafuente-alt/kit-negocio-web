@@ -19,9 +19,11 @@
     "estilo": "clasico"
   },
   "portada": {
-    "titular": "¿Qué secretos esconde *Robledo* de Chavela?",
-    "presentacion": "Historia, leyendas y un pasado fascinante en el corazón de la Sierra Oeste.",
-    "textoBoton": "Próximos documentales",
+    "antetitulo": "Directorio de Robledo de Chavela",
+    "titular": "Que en Robledo te encuentren, *aunque no tengas local*",
+    "presentacion": "Negocios, artesanos, artistas y asociaciones de Robledo: hoy cada uno está en sus redes por separado y muchos no salen ni en Google Maps. Aquí estáis todos juntos, para que vecinos y visitantes os encuentren. La ficha básica es gratuita.",
+    "textoBoton": "Quiero mi ficha gratis",
+    "horarioMensajes": "Respondo por WhatsApp de lunes a viernes, de 10:00 a 14:00",
     "imagen": "/img/sierra.svg",
     "alt": "Ilustración provisional de la sierra al atardecer"
   },

@@ -134,9 +134,11 @@ const negocio = defineType({
 const portada = defineType({
   name: 'portada', title: 'Portada', type: 'document',
   fields: [
+    texto('antetitulo', 'Antetítulo (encima del titular)'),
     texto('titular', 'Titular'),
     parrafo('presentacion', 'Presentación'),
-    texto('textoBoton', 'Texto del botón'),
+    texto('textoBoton', 'Texto del botón', { description: 'El botón abre WhatsApp con el mensaje para pedir la ficha del directorio.' }),
+    texto('horarioMensajes', 'Horario de respuesta (debajo del botón)', { description: 'Pon solo un horario que puedas cumplir.' }),
     defineField({ name: 'imagen', title: 'Imagen', type: 'image', options: { hotspot: true, accept: FORMATOS_IMAGEN }, fields: [altImagen()] }),
   ],
   preview: { prepare: () => ({ title: 'Portada' }) },

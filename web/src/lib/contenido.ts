@@ -84,7 +84,7 @@ const dataset = import.meta.env.SANITY_DATASET ?? 'production';
 
 const consulta = `{
   "negocio": *[_id == "negocio"][0]{nombre, descripcion, tipoNegocio, telefono, email, whatsapp, zona, horario, tema, estilo, instagram, youtube, tiktok, facebook, otraRedNombre, otraRed},
-  "portada": *[_id == "portada"][0]{titular, presentacion, textoBoton, "imagen": imagen.asset->url, "alt": imagen.alt},
+  "portada": *[_id == "portada"][0]{antetitulo, titular, presentacion, textoBoton, horarioMensajes, "imagen": imagen.asset->url, "alt": imagen.alt},
   "servicios": *[_type == "servicio"] | order(orden asc){orden, nombre, descripcion, precio},
   "sobre": *[_id == "sobre"][0]{mostrar, titulo, texto, puntos},
   "resenas": *[_id == "resenas"][0]{
