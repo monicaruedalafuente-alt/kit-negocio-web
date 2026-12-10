@@ -14,3 +14,14 @@
 [template.environment]
   SANITY_PROJECT_ID = "Tu Project ID de Sanity (lo ves en sanity.io/manage, dentro de tu proyecto)"
   SANITY_DATASET = "Escribe production"
+
+# La página /documentales pasó a llamarse /audiovisuales (10/12/2026). Los enlaces antiguos siguen funcionando.
+[[redirects]]
+  from = "/documentales"
+  to = "/audiovisuales/"
+  status = 301
+
+[[redirects]]
+  from = "/documentales/*"
+  to = "/audiovisuales/"
+  status = 301

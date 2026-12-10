@@ -1,14 +1,11 @@
 ---
-// «Descubre Robledo»: textos de la sección y tarjetas (Historia y patrimonio, Gente, Lugares y naturaleza).
-import { getContenido, urlDescubre, descubreConContenido } from '../../lib/contenido';
+// «Descubre Robledo» en la portada: textos de la sección y tarjetas con contenido (las vacías no se anuncian aquí).
+// El botón lleva a la página /descubre, que tiene todas las secciones.
+import { getContenido, descubreConContenido, mostrarDescubre } from '../../lib/contenido';
+import TarjetasDescubre from './TarjetasDescubre.astro';
 const c = await getContenido();
 const t = c.textos.descubre;
 const tarjetas = descubreConContenido(c); // solo las secciones con contenido
-const iconos: Record<string, string> = {
-  patrimonio: '<path d="M6 21V9l-2-2V3h3v2h2V3h2v2h2V3h2v2h2V3h3v4l-2 2v12h-6v-5a2 2 0 0 0-4 0v5z" fill="currentColor"/>',
-  gente: '<circle cx="8" cy="8" r="3" fill="currentColor"/><circle cx="16" cy="8" r="3" fill="currentColor"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6zM12.5 14.6A6 6 0 0 1 22 20h-7a7.9 7.9 0 0 0-2.5-5.4z" fill="currentColor"/>',
-  naturaleza: '<path d="M2 20 9 7l4 7 2-3 7 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
-};
 ---
 {tarjetas.length > 0 && (
   <section id="descubre" class="rb-descubre">
@@ -16,20 +13,9 @@ const iconos: Record<string, string> = {
       <h2>{t.titulo}</h2>
       {t.texto && <p>{t.texto}</p>}
     </div>
-    <div class="rb-descubre-tarjetas">
-      {tarjetas.map((x, i) => {
-        return (
-          <a id={`descubre-${x.icono}`} class={`rb-tarjeta rb-tarjeta-${(i % 3) + 1}`} href={urlDescubre(x)}
-            style={x.imagen ? `background-image:url('${x.imagen}')` : undefined}>
-            {x.imagen && x.alt && <span class="oculto">{x.alt}</span>}
-            <span class="rb-icono" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="30" height="30" set:html={iconos[x.icono] ?? iconos.patrimonio} />
-            </span>
-            <h3>{x.titulo}</h3>
-            {x.descripcion && <p>{x.descripcion}</p>}
-          </a>
-        );
-      })}
-    </div>
+    <TarjetasDescubre tarjetas={tarjetas} />
+    {mostrarDescubre(c) && (
+      <p class="rb-descubre-mas"><a class="rb-boton rb-boton-borde-oscuro" href="/descubre">{t.textoBoton || 'Ver todas las secciones'} <span aria-hidden="true">→</span></a></p>
+    )}
   </section>
 )}

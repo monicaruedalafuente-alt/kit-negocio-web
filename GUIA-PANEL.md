@@ -160,6 +160,13 @@ En **Secciones extra de la portada** pulsa **+** para añadir un bloque a la por
 - **Contenido:** texto, imágenes y código HTML, como en el blog.
 - **Mostrar esta sección:** desmárcalo para ocultarla sin borrarla.
 
+## Páginas Audiovisuales y Descubre Robledo *(Robledo Online)*
+
+- **2. Audiovisuales → Página /audiovisuales** y **3. Descubre Robledo → Página /descubre** tienen los textos de cada página: título, subtítulo, introducción, descripción para Google, lo que se dice mientras está vacía y la llamada final («¿Conoces una historia…?»).
+- **Mostrar en el menú aunque aún no tenga contenido:** encendido, la página sale en el menú desde el primer día. Apagado, solo sale cuando haya audiovisuales o entradas. Mientras esté vacía, Google no la indexa.
+- Los textos de «vacía» y la llamada final de **Página /descubre** valen también para cada sección (`/descubre/historia-y-patrimonio`, `/descubre/deporte-y-cultura`…).
+- **Tarjetas:** cada tarjeta es una sección de Descubre. El contenido de cada una son las entradas del blog cuya **categoría se llama igual que la tarjeta** (por ejemplo, «Deporte y cultura»).
+
 ## Subpáginas, landings de campaña y `/enlaces`
 
 1. **Crear una subpágina o landing (`1. Mi negocio y portada → Páginas y landings de campaña → +`):**

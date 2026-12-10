@@ -1,0 +1,28 @@
+---
+// Tarjetas de «Descubre Robledo» (portada y página /descubre). Cada una lleva a /descubre/<tarjeta>.
+// Con «nota», las tarjetas que aún no tienen contenido lo dicen (por ejemplo, «En preparación»).
+import { getContenido, urlDescubre, tieneContenidoDescubre, type TarjetaDescubre } from '../../lib/contenido';
+interface Props { tarjetas: TarjetaDescubre[]; nota?: string; titulo?: 'h2' | 'h3' }
+const { tarjetas, nota = '', titulo: Titulo = 'h3' } = Astro.props;
+const c = await getContenido();
+const iconos: Record<string, string> = {
+  patrimonio: '<path d="M6 21V9l-2-2V3h3v2h2V3h2v2h2V3h2v2h2V3h3v4l-2 2v12h-6v-5a2 2 0 0 0-4 0v5z" fill="currentColor"/>',
+  gente: '<circle cx="8" cy="8" r="3" fill="currentColor"/><circle cx="16" cy="8" r="3" fill="currentColor"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6zM12.5 14.6A6 6 0 0 1 22 20h-7a7.9 7.9 0 0 0-2.5-5.4z" fill="currentColor"/>',
+  naturaleza: '<path d="M2 20 9 7l4 7 2-3 7 9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  deporte: '<path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5h3zM6 7v1a2 2 0 0 0 1 1.7V7zm12 0h-1v2.7A2 2 0 0 0 18 8z" fill="currentColor"/>',
+};
+---
+<div class="rb-descubre-tarjetas">
+  {tarjetas.map((x, i) => (
+    <a id={`descubre-${x.icono}`} class={`rb-tarjeta rb-tarjeta-${(i % 3) + 1}`} href={urlDescubre(x)}
+      style={x.imagen ? `background-image:url('${x.imagen}')` : undefined}>
+      {x.imagen && x.alt && <span class="oculto">{x.alt}</span>}
+      <span class="rb-icono" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30" set:html={iconos[x.icono] ?? iconos.patrimonio} />
+      </span>
+      <Titulo>{x.titulo}</Titulo>
+      {x.descripcion && <p>{x.descripcion}</p>}
+      {nota && !tieneContenidoDescubre(c, x) && <p class="rb-tarjeta-nota">{nota}</p>}
+    </a>
+  ))}
+</div>

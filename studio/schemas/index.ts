@@ -1,8 +1,8 @@
 import { defineField, defineType } from 'sanity';
 
-export const singletons = ['negocio', 'portada', 'sobre', 'resenas', 'contacto', 'buscadores', 'legal', 'blogAjustes', 'newsletter', 'consultaWhatsapp', 'reservas', 'catalogoAjustes', 'enlaces', 'textosSeccion'];
+export const singletons = ['negocio', 'portada', 'sobre', 'resenas', 'contacto', 'buscadores', 'legal', 'blogAjustes', 'newsletter', 'consultaWhatsapp', 'reservas', 'catalogoAjustes', 'enlaces', 'textosSeccion', 'paginaSeccion'];
 
-const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', 'agenda', 'documentales', 'descubre', '404']);
+const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', 'agenda', 'documentales', 'audiovisuales', 'descubre', '404']);
 
 const FORMATOS_IMAGEN = 'image/jpeg,image/png,image/webp';
 
@@ -150,6 +150,12 @@ const sobre = defineType({
     interruptor('mostrar', 'Mostrar esta sección'),
     texto('titulo', 'Título'),
     parrafo('texto', 'Texto'),
+    defineField({
+      name: 'imagen', title: 'Foto (opcional)', type: 'image',
+      description: 'Tu foto para «Quién soy». Mejor cuadrada, con la cara bien visible; en la web sale redonda. JPG, PNG o WebP.',
+      options: { hotspot: true, accept: FORMATOS_IMAGEN },
+      fields: [altImagen()],
+    }),
     defineField({ name: 'puntos', title: 'Puntos destacados', type: 'array', of: [{ type: 'string' }] }),
   ],
   preview: { prepare: () => ({ title: 'Quiénes somos' }) },
@@ -748,8 +754,39 @@ const textosSeccion = defineType({
   preview: { select: { title: 'titulo' }, prepare: ({ title }) => ({ title: title || 'Textos de la sección' }) },
 });
 
+// Página propia de una sección (/audiovisuales y /descubre). Hay una ficha por página:
+// «pagina-seccion-documentales» y «pagina-seccion-descubre». La de Descubre vale también para /descubre/<tarjeta>.
+const paginaSeccion = defineType({
+  name: 'paginaSeccion', title: 'Página de la sección', type: 'document',
+  groups: [
+    { name: 'pagina', title: 'Página', default: true },
+    { name: 'vacia', title: 'Si aún está vacía' },
+    { name: 'llamada', title: 'Llamada final' },
+  ],
+  fields: [
+    interruptor('mostrar', 'Mostrar en el menú aunque aún no tenga contenido', true, {
+      group: 'pagina',
+      description: 'Si lo apagas, la página solo sale en el menú cuando tenga contenido. Mientras esté vacía, Google no la indexa y no entra en el mapa del sitio.',
+    }),
+    texto('titulo', 'Título de la página', { group: 'pagina', validation: (r) => r.required() }),
+    texto('subtitulo', 'Subtítulo (opcional)', { group: 'pagina', description: 'Sale debajo del título, en pequeño. Por ejemplo: «de Robledo de Chavela».' }),
+    parrafo('intro', 'Introducción', { group: 'pagina', rows: 2 }),
+    parrafo('seoDescripcion', 'Descripción para Google', {
+      group: 'pagina', rows: 2,
+      description: 'La frase que sale debajo del título en Google. Mejor entre 120 y 160 caracteres.',
+      validation: (r) => r.max(160).warning('Google corta a partir de unos 160 caracteres'),
+    }),
+    texto('vacioTitulo', 'Título si aún no hay contenido', { group: 'vacia', description: 'Por ejemplo: «Próximamente» o «En preparación».' }),
+    parrafo('vacioTexto', 'Texto si aún no hay contenido', { group: 'vacia', rows: 2 }),
+    texto('llamadaTitulo', 'Título de la llamada final', { group: 'llamada', description: 'Franja del final que invita a proponer una historia por WhatsApp. Déjalo vacío para no mostrarla.' }),
+    parrafo('llamadaTexto', 'Texto de la llamada final', { group: 'llamada', rows: 2 }),
+    texto('llamadaBoton', 'Texto del botón', { group: 'llamada' }),
+  ],
+  preview: { select: { title: 'titulo' }, prepare: ({ title }) => ({ title: title || 'Página de la sección', subtitle: 'Página propia' }) },
+});
+
 const documental = defineType({
-  name: 'documental', title: 'Documental', type: 'document',
+  name: 'documental', title: 'Audiovisual', type: 'document',
   fields: [
     texto('titulo', 'Título', { validation: (r) => r.required() }),
     parrafo('resumen', 'Resumen'),
@@ -757,7 +794,7 @@ const documental = defineType({
     defineField({ name: 'fecha', title: 'Fecha de publicación', type: 'date', validation: (r) => r.required() }),
     imagenConAlt('Miniatura'),
     url('urlVideo', 'Enlace al vídeo (YouTube)', 'Enlace completo al vídeo. Empieza por https://'),
-    interruptor('destacado', 'Documental destacado en la portada', false, { description: 'Si marcas varios, se usa el más reciente.' }),
+    interruptor('destacado', 'Audiovisual destacado', false, { description: 'Si marcas varios, se usa el más reciente.' }),
   ],
   orderings: [{ title: 'Más recientes', name: 'fechaDesc', by: [{ field: 'fecha', direction: 'desc' }] }],
   preview: {
@@ -773,7 +810,7 @@ const tarjetaDescubre = defineType({
     parrafo('descripcion', 'Descripción corta (opcional)'),
     defineField({
       name: 'icono', title: 'Icono', type: 'string', initialValue: 'patrimonio',
-      options: { list: [{ title: 'Torre (historia y patrimonio)', value: 'patrimonio' }, { title: 'Personas (gente)', value: 'gente' }, { title: 'Montaña (lugares y naturaleza)', value: 'naturaleza' }], layout: 'radio' },
+      options: { list: [{ title: 'Torre (historia y patrimonio)', value: 'patrimonio' }, { title: 'Personas (gente)', value: 'gente' }, { title: 'Montaña (lugares y naturaleza)', value: 'naturaleza' }, { title: 'Trofeo (deporte y cultura)', value: 'deporte' }], layout: 'radio' },
     }),
     imagenConAlt('Foto de fondo'),
     defineField({ name: 'enlace', title: 'Enlace (opcional)', type: 'string', description: 'Página a la que lleva la tarjeta. Empieza por / o por https://' }),
@@ -854,4 +891,4 @@ const evento = defineType({
   preview: { select: { title: 'titulo', subtitle: 'fecha' } },
 });
 
-export const schemaTypes = [textosSeccion, documental, tarjetaDescubre, fichaDirectorio, evento, negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, bloqueImagen, bloqueGaleria, bloqueHtml];
+export const schemaTypes = [textosSeccion, paginaSeccion, documental, tarjetaDescubre, fichaDirectorio, evento, negocio, portada, sobre, resenas, contacto, buscadores, legal, blogAjustes, newsletter, consultaWhatsapp, reservas, catalogoAjustes, servicio, pregunta, entrada, categoria, producto, seccion, pagina, enlaces, bloqueImagen, bloqueGaleria, bloqueHtml];

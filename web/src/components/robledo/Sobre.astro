@@ -1,11 +1,13 @@
 ---
 // «Quiénes somos» con el estilo de Robledo Online. Sale si está activado en Sanity (Quiénes somos → Mostrar).
+// La foto es opcional (Quiénes somos → Foto) y sale redonda encima del título.
 import { getContenido } from '../../lib/contenido';
 const { sobre } = await getContenido();
 ---
 {sobre.mostrar && sobre.texto && (
   <section id="sobre" class="rb-sobre" aria-labelledby="rb-sobre-titulo">
     <div class="rb-sobre-dentro">
+      {sobre.imagen && <img class="rb-sobre-foto" src={sobre.imagen} alt={sobre.alt} width="240" height="240" loading="lazy" />}
       <p class="rb-antetitulo">Robledo Online</p>
       <h2 id="rb-sobre-titulo">{sobre.titulo}</h2>
       <p class="rb-sobre-texto">{sobre.texto}</p>

@@ -49,13 +49,20 @@ export type ResenasConfig = {
 // Robledo Online: secciones de la portada
 export type TextosSeccion = { titulo: string; texto: string; nota: string; textoBoton: string };
 export type ClaveSeccion = 'documentales' | 'descubre' | 'directorio' | 'agenda' | 'colabora';
+// Página propia de una sección (/audiovisuales y /descubre), editable en el panel
+export type ClavePagina = 'documentales' | 'descubre';
+export type PaginaSeccion = {
+  mostrar: boolean; titulo: string; subtitulo: string; intro: string; seoDescripcion: string;
+  vacioTitulo: string; vacioTexto: string; llamadaTitulo: string; llamadaTexto: string; llamadaBoton: string;
+};
 export type Documental = { titulo: string; resumen: string; duracion: string; fecha: string; imagen: string; alt: string; urlVideo: string; destacado: boolean };
 export type TarjetaDescubre = { orden: number; titulo: string; descripcion: string; icono: string; imagen: string; alt: string; enlace: string };
 export type FichaDirectorio = { nombre: string; tipo: string; descripcion: string; conLocal: boolean; telefono: string; web: string; instagram: string; imagen: string; alt: string };
 export type Evento = { titulo: string; fecha: string; fin: string; categoria: string; lugar: string; organiza: string; descripcion: string; enlace: string };
 
-export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'enlaces' | 'resenas' | 'textos' | 'documentales' | 'descubre' | 'directorio' | 'agenda'> & {
+export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'enlaces' | 'resenas' | 'textos' | 'paginasSeccion' | 'documentales' | 'descubre' | 'directorio' | 'agenda'> & {
   textos: Record<ClaveSeccion, TextosSeccion>;
+  paginasSeccion: Record<ClavePagina, PaginaSeccion>;
   documentales: Documental[];
   descubre: TarjetaDescubre[];
   directorio: FichaDirectorio[];
@@ -68,7 +75,7 @@ export type Contenido = Omit<typeof datos, 'blog' | 'catalogo' | 'paginas' | 'en
   resenas: ResenasConfig;
 };
 
-const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', 'comer-y-dormir', 'agenda', 'documentales', 'descubre', '404']);
+const RUTAS_RESERVADAS = new Set(['blog', 'catalogo', 'condiciones', 'aviso-legal', 'privacidad', 'gracias', 'newsletter-gracias', 'newsletter-error', 'enlaces', 'directorio', 'comer-y-dormir', 'agenda', 'documentales', 'audiovisuales', 'descubre', '404']);
 
 export const temas: Record<string, { principal: string; oscuro: string; suave: string }> = {
   verde: { principal: '#2f842b', oscuro: '#1b3a1a', suave: '#f0f7ec' },
@@ -86,7 +93,7 @@ const consulta = `{
   "negocio": *[_id == "negocio"][0]{nombre, descripcion, tipoNegocio, telefono, email, whatsapp, zona, horario, tema, estilo, instagram, youtube, tiktok, facebook, otraRedNombre, otraRed},
   "portada": *[_id == "portada"][0]{antetitulo, titular, presentacion, textoBoton, horarioMensajes, "imagen": imagen.asset->url, "alt": imagen.alt},
   "servicios": *[_type == "servicio"] | order(orden asc){orden, nombre, descripcion, precio},
-  "sobre": *[_id == "sobre"][0]{mostrar, titulo, texto, puntos},
+  "sobre": *[_id == "sobre"][0]{mostrar, titulo, texto, puntos, "imagen": imagen.asset->url, "alt": imagen.alt},
   "resenas": *[_id == "resenas"][0]{
     mostrar, titulo, texto, urlDejarResena, textoBotonResena,
     perfiles[]{plataforma, nombrePersonalizado, url, nota, total},
@@ -131,6 +138,7 @@ const consulta = `{
     mostrarWhatsapp, mostrarUltimasEntradas, mostrarRedes, noindex
   },
   "textos": *[_type == "textosSeccion" && _id in ["textos-documentales", "textos-descubre", "textos-directorio", "textos-agenda", "textos-colabora"]]{_id, titulo, texto, nota, textoBoton},
+  "paginasSeccion": *[_type == "paginaSeccion" && _id in ["pagina-seccion-documentales", "pagina-seccion-descubre"]]{_id, mostrar, titulo, subtitulo, intro, seoDescripcion, vacioTitulo, vacioTexto, llamadaTitulo, llamadaTexto, llamadaBoton},
   "documentales": *[_type == "documental" && defined(titulo)] | order(fecha desc){titulo, resumen, duracion, fecha, "imagen": imagen.asset->url, "alt": imagen.alt, urlVideo, destacado},
   "descubre": *[_type == "tarjetaDescubre" && defined(titulo)] | order(orden asc){orden, titulo, descripcion, icono, "imagen": imagen.asset->url, "alt": imagen.alt, enlace},
   "directorio": *[_type == "fichaDirectorio" && autorizado == true && defined(nombre)] | order(nombre asc){nombre, tipo, descripcion, conLocal, telefono, web, instagram, "imagen": imagen.asset->url, "alt": imagen.alt},
@@ -153,6 +161,25 @@ function normalizarTextos(lista: any[]): Record<ClaveSeccion, TextosSeccion> {
       texto: t.texto ?? '',
       nota: t.nota ?? '',
       textoBoton: t.textoBoton ?? '',
+    };
+  }
+  return salida;
+}
+
+// Igual que los textos: si falta la ficha en el panel se usan los de negocio.json; un campo vacío significa «no mostrar»
+function normalizarPaginas(lista: any[]): Record<ClavePagina, PaginaSeccion> {
+  const base = datos.paginasSeccion as Record<ClavePagina, PaginaSeccion>;
+  const salida = { documentales: { ...base.documentales }, descubre: { ...base.descubre } };
+  for (const p of lista ?? []) {
+    const clave = String(p?._id ?? '').replace(/^drafts\./, '').replace(/^pagina-seccion-/, '') as ClavePagina;
+    if (!(clave in base)) continue;
+    const b = base[clave];
+    salida[clave] = {
+      mostrar: p.mostrar !== false,
+      titulo: s(p.titulo) || b.titulo,
+      subtitulo: s(p.subtitulo), intro: s(p.intro), seoDescripcion: s(p.seoDescripcion) || b.seoDescripcion,
+      vacioTitulo: s(p.vacioTitulo), vacioTexto: s(p.vacioTexto),
+      llamadaTitulo: s(p.llamadaTitulo), llamadaTexto: s(p.llamadaTexto), llamadaBoton: s(p.llamadaBoton) || b.llamadaBoton,
     };
   }
   return salida;
@@ -228,11 +255,18 @@ export const urlDescubre = (t: TarjetaDescubre) => t.enlace || `/descubre/${slug
 // Las páginas siguen existiendo, para no romper enlaces; solo dejan de anunciarse.
 export const hayDocumentales = (c: Contenido) => c.documentales.length > 0;
 export const hayComerYDormir = (c: Contenido) => c.directorio.some((x) => x.tipo === 'hosteleria' || x.tipo === 'alojamiento');
+export const tieneContenidoDescubre = (c: Contenido, t: TarjetaDescubre) =>
+  Boolean(t.enlace) || (c.blog.mostrar && c.blog.entradas.some((e) => slugEtiqueta(e.categoria) === slugDescubre(t)));
 export function descubreConContenido(c: Contenido): TarjetaDescubre[] {
-  return [...c.descubre]
-    .sort((a, b) => a.orden - b.orden)
-    .filter((t) => Boolean(t.enlace) || (c.blog.mostrar && c.blog.entradas.some((e) => slugEtiqueta(e.categoria) === slugDescubre(t))));
+  return [...c.descubre].sort((a, b) => a.orden - b.orden).filter((t) => tieneContenidoDescubre(c, t));
 }
+// Páginas propias (/audiovisuales y /descubre): salen en el menú si tienen contenido o si en el panel
+// está marcado «Mostrar en el menú aunque aún no tenga contenido» (pedido por Mónica el 10/12/2026).
+export const mostrarDocumentales = (c: Contenido) => hayDocumentales(c) || c.paginasSeccion.documentales.mostrar;
+export const mostrarDescubre = (c: Contenido) => descubreConContenido(c).length > 0 || c.paginasSeccion.descubre.mostrar;
+// Tarjetas que se anuncian: todas si la página se muestra aunque esté vacía; si no, solo las que tienen contenido
+export const tarjetasDescubreVisibles = (c: Contenido) =>
+  c.paginasSeccion.descubre.mostrar ? [...c.descubre].sort((a, b) => a.orden - b.orden) : descubreConContenido(c);
 
 // Tipos de evento de la agenda (mismo orden y valores que en studio/schemas/index.ts)
 export const CATEGORIAS_EVENTO = [
@@ -475,7 +509,7 @@ async function desdeSanity(): Promise<Contenido> {
     negocio: { ...datos.negocio, ...r.negocio, whatsapp: numeroWhatsapp(r.negocio?.whatsapp) },
     portada: { ...datos.portada, ...r.portada, imagen: r.portada?.imagen ? optimizada(r.portada.imagen, 'w=1000&auto=format') : datos.portada.imagen, alt: r.portada?.alt ?? '' },
     servicios: r.servicios,
-    sobre: { ...datos.sobre, ...r.sobre, puntos: r.sobre?.puntos ?? [] },
+    sobre: { ...datos.sobre, ...r.sobre, puntos: r.sobre?.puntos ?? [], imagen: optimizada(r.sobre?.imagen, 'w=480&h=480&fit=crop&auto=format'), alt: r.sobre?.alt ?? '' },
     resenas: normalizarResenas(r.resenas),
     preguntas: r.preguntas,
     contacto: { ...datos.contacto, ...r.contacto },
@@ -499,6 +533,7 @@ async function desdeSanity(): Promise<Contenido> {
     paginas: (r.paginas ?? []).map(({ cuerpo, ...p }: any) => normalizarPagina(p, aHtml(cuerpo))),
     enlaces: normalizarEnlaces(r.enlaces),
     textos: normalizarTextos(r.textos),
+    paginasSeccion: normalizarPaginas(r.paginasSeccion),
     documentales: (r.documentales ?? []).map(normalizarDocumental),
     // Si aún no hay tarjetas en el panel, se usan las tres de ejemplo
     descubre: (r.descubre?.length ? r.descubre : datos.descubre).map(normalizarTarjeta),
@@ -518,6 +553,7 @@ function desdeArchivo(): Contenido {
     paginas: (datos.paginas ?? []).map(({ cuerpo, ...p }) => normalizarPagina(p, parrafosAHtml(cuerpo))),
     enlaces: normalizarEnlaces(datos.enlaces),
     textos: normalizarTextos([]),
+    paginasSeccion: normalizarPaginas([]),
     documentales: (datos.documentales as any[]).map(normalizarDocumental),
     descubre: datos.descubre.map(normalizarTarjeta),
     directorio: (datos.directorio as any[]).map(normalizarFicha),

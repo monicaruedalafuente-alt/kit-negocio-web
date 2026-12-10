@@ -2,7 +2,7 @@
 // «Qué hago»: explica qué es Robledo Online y sus servicios (MEMORIA.md, Negocio → Modelo).
 // Textos fijos en la página (no son campos de Sanity). Sin precios, sin cifras de audiencia y sin promesas de
 // resultados: no hay ningún dato confirmado. Los servicios de pago van todos en «Más adelante» (decisión de Mónica, 02/12/2026).
-// No promete lo que aún no hay: si no hay documentales o historias publicadas, la tarjeta explica el plan pero no lleva enlace.
+// No promete lo que aún no hay: si no hay audiovisuales o historias publicadas, la tarjeta explica el plan pero no lleva enlace.
 // Toda la web va en primera persona del singular (decisión de Mónica, 09/12/2026); el proyecto, en tercera. Debajo de los botones de WhatsApp sale el horario de la portada.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getContenido, enlaceWhatsapp, descubreConContenido } from '../lib/contenido';
@@ -11,12 +11,13 @@ const waFicha = enlaceWhatsapp(c, 'ficha');
 const waContacto = enlaceWhatsapp(c, 'contacto');
 const horario = c.portada.horarioMensajes;
 const hayDocumentales = c.documentales.length > 0;
+const nombreDocs = c.paginasSeccion.documentales.titulo; // nombre de la sección en el panel (p. ej. «Audiovisuales»)
 const hayDescubre = descubreConContenido(c).length > 0;
 const attrs = (e: { externo: boolean }) => (e.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 
 const paraTodos = [
-  { titulo: 'Documentales', etiqueta: '', texto: 'Piezas cortas, de 5 a 8 minutos, sobre la gente, la historia y los lugares de Robledo. Con investigación previa y cuidando a quien sale en ellas.', url: hayDocumentales ? '/documentales' : '', accion: 'Ver documentales' },
-  { titulo: 'Descubre Robledo', texto: 'Historia y patrimonio, gente del pueblo, lugares y naturaleza. Separo lo documentado de la tradición oral y la leyenda.', url: hayDescubre ? '/#descubre' : '', accion: 'Descubrir' },
+  { titulo: nombreDocs, etiqueta: '', texto: 'Piezas cortas, de 5 a 8 minutos, sobre la gente, la historia y los lugares de Robledo. Con investigación previa y cuidando a quien sale en ellas.', url: hayDocumentales ? '/audiovisuales' : '', accion: `Ver ${nombreDocs.toLowerCase()}` },
+  { titulo: 'Descubre Robledo', texto: 'Historia y patrimonio, gente del pueblo, lugares y naturaleza, deporte y cultura. Separo lo documentado de la tradición oral y la leyenda.', url: hayDescubre ? '/descubre' : '', accion: 'Descubrir' },
   { titulo: 'Directorio local', texto: 'Comercios, artesanos, artistas y asociaciones en un solo sitio, tengan o no local, con su contacto directo. Estoy empezando: ya puedes pedir tu ficha.', url: '/directorio', accion: 'Ver el directorio' },
   { titulo: 'Agenda', texto: 'Lo que pasa en Robledo, en un calendario fácil de mirar y sin el ruido de los grupos de WhatsApp.', url: '/agenda', accion: 'Ver la agenda' },
 ];
@@ -25,7 +26,7 @@ const paraNegocios = [
   { titulo: 'Ficha básica en el directorio', etiqueta: 'Gratis', texto: 'Tu nombre, a qué te dedicas, cómo contactarte y de 1 a 3 fotos. Sirve igual si tienes local o si trabajas desde casa.', boton: 'Pide tu ficha', wa: waFicha },
 ];
 
-const masAdelante = ['Fichas destacadas en el directorio', 'Patrocinio de documentales', 'Publicidad y promociones', 'Colaboraciones comerciales', 'Vídeos para empresas', 'Campañas de promoción local'];
+const masAdelante = ['Fichas destacadas en el directorio', 'Patrocinio de audiovisuales', 'Publicidad y promociones', 'Colaboraciones comerciales', 'Vídeos para empresas', 'Campañas de promoción local'];
 
 const compromisos = [
   'Toda publicidad o colaboración pagada se señala con claridad.',
@@ -36,7 +37,7 @@ const compromisos = [
 ---
 <BaseLayout
   titulo={`Qué hago | ${c.negocio.nombre}`}
-  descripcion="Documentales, directorio, agenda e historias de Robledo de Chavela. Qué hace Robledo Online por vecinos y visitantes, y cómo pueden participar negocios, artesanos, artistas y asociaciones."
+  descripcion="Audiovisuales, directorio, agenda e historias de Robledo de Chavela. Qué hace Robledo Online por vecinos y visitantes, y cómo pueden participar negocios, artesanos, artistas y asociaciones."
 >
   <section class="rb-dir-cabecera">
     <div class="rb-dir-dentro">

@@ -1,0 +1,54 @@
+---
+// Página /descubre: todas las secciones de «Descubre Robledo» (Historia y patrimonio, Gente, Lugares y naturaleza,
+// Deporte y cultura…). Los textos salen del panel: 3. Descubre Robledo → Página /descubre; las tarjetas, de «Tarjetas».
+// No se inventa contenido: mientras ninguna sección tenga entradas, la página lo dice y Google no la indexa.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TarjetasDescubre from '../../components/robledo/TarjetasDescubre.astro';
+import { getContenido, descubreConContenido, tarjetasDescubreVisibles, enlaceWhatsapp, hayComerYDormir } from '../../lib/contenido';
+
+const c = await getContenido();
+const p = c.paginasSeccion.descubre;
+const tarjetas = tarjetasDescubreVisibles(c);
+const conContenido = descubreConContenido(c).length > 0;
+const wa = enlaceWhatsapp(c, 'historia');
+const fuera = { target: '_blank', rel: 'noopener noreferrer' };
+---
+<BaseLayout
+  titulo={`${p.titulo}${p.subtitulo ? ` ${p.subtitulo}` : ''} | ${c.negocio.nombre}`}
+  descripcion={p.seoDescripcion}
+  noindex={!conContenido}
+>
+  <section class="rb-ag-banner rb-desc-banner">
+    <div class="rb-dir-dentro">
+      <h1>{p.titulo}{p.subtitulo && <span>{p.subtitulo}</span>}</h1>
+      {p.intro && <p class="rb-dir-intro">{p.intro}</p>}
+    </div>
+  </section>
+
+  <div class="rb-dir-dentro rb-docs-cuerpo">
+    {!conContenido && (p.vacioTitulo || p.vacioTexto) && (
+      <div class="rb-docs-vacio">
+        {p.vacioTitulo && <h2>{p.vacioTitulo}</h2>}
+        {p.vacioTexto && <p>{p.vacioTexto}</p>}
+      </div>
+    )}
+    {tarjetas.length > 0 && (
+      <section class="rb-descubre rb-descubre-pagina" aria-label="Secciones">
+        <TarjetasDescubre tarjetas={tarjetas} nota={conContenido ? p.vacioTitulo : ''} titulo="h2" />
+      </section>
+    )}
+    {hayComerYDormir(c) && (
+      <p class="rb-docs-canal"><a class="rb-boton rb-boton-borde-oscuro" href="/comer-y-dormir">Dónde comer y dormir <span aria-hidden="true">→</span></a></p>
+    )}
+  </div>
+
+  {p.llamadaTitulo && (
+    <section class="rb-dir-aparece">
+      <div class="rb-dir-dentro">
+        <h2>{p.llamadaTitulo}</h2>
+        {p.llamadaTexto && <p>{p.llamadaTexto}</p>}
+        <a class="rb-boton rb-boton-terracota" href={wa.url} {...(wa.externo ? fuera : {})}>{p.llamadaBoton} <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  )}
+</BaseLayout>

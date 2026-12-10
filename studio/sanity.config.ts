@@ -37,6 +37,13 @@ const itemTextos = (S: StructureBuilder, seccion: string) =>
     .id(`textos-${seccion}`)
     .child(S.document().schemaType('textosSeccion').documentId(`textos-${seccion}`));
 
+// Página propia de una sección (/audiovisuales, /descubre): una ficha «paginaSeccion» por página
+const itemPagina = (S: StructureBuilder, seccion: string, titulo: string) =>
+  S.listItem()
+    .title(titulo)
+    .id(`pagina-seccion-${seccion}`)
+    .child(S.document().schemaType('paginaSeccion').documentId(`pagina-seccion-${seccion}`));
+
 // Grupo del menú con sus elementos
 const grupo = (S: StructureBuilder, id: string, titulo: string, items: any[]) =>
   S.listItem().title(titulo).id(id).child(S.list().title(titulo).items(items));
@@ -181,13 +188,15 @@ export default defineConfig({
               itemUnico(S, 'portada'),
               itemUnico(S, 'sobre'),
             ]),
-            grupo(S, 'grupo-documentales', '2. Documentales', [
+            grupo(S, 'grupo-documentales', '2. Audiovisuales', [
               itemTextos(S, 'documentales'),
-              S.documentTypeListItem('documental').title('Documentales'),
+              itemPagina(S, 'documentales', 'Página /audiovisuales'),
+              S.documentTypeListItem('documental').title('Audiovisuales'),
             ]),
             grupo(S, 'grupo-descubre', '3. Descubre Robledo', [
               itemTextos(S, 'descubre'),
-              S.documentTypeListItem('tarjetaDescubre').title('Tarjetas (Historia, Gente, Lugares)'),
+              itemPagina(S, 'descubre', 'Página /descubre'),
+              S.documentTypeListItem('tarjetaDescubre').title('Tarjetas (Historia, Gente, Lugares, Deporte y cultura)'),
             ]),
             grupo(S, 'grupo-directorio', '4. Directorio local', [
               itemTextos(S, 'directorio'),

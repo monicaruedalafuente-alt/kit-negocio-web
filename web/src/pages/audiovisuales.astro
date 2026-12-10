@@ -1,11 +1,13 @@
 ---
-// Página de Documentales: el destacado arriba y todos los demás en tarjetas, del más reciente al más antiguo.
+// Página de Audiovisuales (/audiovisuales; antes /documentales, que redirige aquí): el destacado arriba y todos los demás en tarjetas, del más reciente al más antiguo.
 // Los documentales se crean en Sanity (Documental). No se inventan títulos, duraciones ni miniaturas:
 // si aún no hay ninguno, se dice «Próximamente» y se invita a proponer historias.
+// Los textos de la página salen del panel: 2. Audiovisuales → Página /audiovisuales.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getContenido, documentalDestacado, enlaceWhatsapp, hayDocumentales, type Documental } from '../lib/contenido';
 
 const c = await getContenido();
+const p = c.paginasSeccion.documentales;
 
 const todos = [...c.documentales].sort((a, b) => b.fecha.localeCompare(a.fecha));
 const destacado = documentalDestacado(c) ?? todos.find((d) => d.urlVideo);
@@ -34,8 +36,8 @@ const videos = todos.filter((d) => d.titulo && d.imagen && d.fecha).map((d: Docu
 }));
 ---
 <BaseLayout
-  titulo={`Documentales sobre Robledo de Chavela | ${c.negocio.nombre}`}
-  descripcion="Documentales sobre la historia, las leyendas, la gente y los lugares de Robledo de Chavela, en la Sierra Oeste de Madrid."
+  titulo={`${p.titulo}${p.subtitulo ? ` ${p.subtitulo}` : ''} | ${c.negocio.nombre}`}
+  descripcion={p.seoDescripcion}
   noindex={!hayDocumentales(c)}
 >
   {videos.length > 0 && (
@@ -44,8 +46,8 @@ const videos = todos.filter((d) => d.titulo && d.imagen && d.fecha).map((d: Docu
 
   <section class="rb-ag-banner">
     <div class="rb-dir-dentro">
-      <h1>Documentales<span>de Robledo de Chavela</span></h1>
-      <p class="rb-dir-intro">Historia, leyendas, gente y lugares del pueblo, contados en vídeo.</p>
+      <h1>{p.titulo}{p.subtitulo && <span>{p.subtitulo}</span>}</h1>
+      {p.intro && <p class="rb-dir-intro">{p.intro}</p>}
     </div>
   </section>
 
@@ -60,14 +62,14 @@ const videos = todos.filter((d) => d.titulo && d.imagen && d.fecha).map((d: Docu
           {destacado.duracion && <span class="rb-docs-duracion">{destacado.duracion}</span>}
         </a>
         <div>
-          <p class="rb-antetitulo">Último documental</p>
+          <p class="rb-antetitulo">Lo último</p>
           <h2>{destacado.titulo}</h2>
           {destacado.fecha && <p class="rb-docs-fecha">{fechaLarga(destacado.fecha)}</p>}
           {destacado.resumen && <p>{destacado.resumen}</p>}
           {destacado.urlVideo && (
             <a class="rb-boton rb-boton-terracota" href={destacado.urlVideo} {...fuera}>
               <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>
-              Ver documental
+              Ver vídeo
             </a>
           )}
         </div>
@@ -76,7 +78,7 @@ const videos = todos.filter((d) => d.titulo && d.imagen && d.fecha).map((d: Docu
 
     {resto.length > 0 && (
       <section aria-labelledby="rb-docs-todos">
-        <h2 id="rb-docs-todos" class="rb-docs-titulo">Todos los documentales</h2>
+        <h2 id="rb-docs-todos" class="rb-docs-titulo">Todos los {p.titulo.toLowerCase()}</h2>
         <ul class="rb-docs-lista">
           {resto.map((d) => (
             <li class="rb-docs-tarjeta">
@@ -95,8 +97,8 @@ const videos = todos.filter((d) => d.titulo && d.imagen && d.fecha).map((d: Docu
 
     {todos.length === 0 && (
       <div class="rb-docs-vacio">
-        <h2>Próximamente</h2>
-        <p>Estoy preparando los primeros documentales sobre Robledo de Chavela: su historia, sus leyendas y su gente.</p>
+        {p.vacioTitulo && <h2>{p.vacioTitulo}</h2>}
+        {p.vacioTexto && <p>{p.vacioTexto}</p>}
         {youtube && <a class="rb-boton rb-boton-terracota" href={youtube} {...fuera}>Suscríbete al canal de YouTube <span aria-hidden="true">→</span></a>}
       </div>
     )}
@@ -106,11 +108,13 @@ const videos = todos.filter((d) => d.titulo && d.imagen && d.fecha).map((d: Docu
     )}
   </div>
 
-  <section class="rb-dir-aparece">
-    <div class="rb-dir-dentro">
-      <h2>¿Conoces una historia de Robledo?</h2>
-      <p>Una leyenda, un oficio, un lugar o una persona que merezca un documental. Cuéntanosla.</p>
-      <a class="rb-boton rb-boton-terracota" href={wa.url} {...(wa.externo ? fuera : {})}>Proponer una historia <span aria-hidden="true">→</span></a>
-    </div>
-  </section>
+  {p.llamadaTitulo && (
+    <section class="rb-dir-aparece">
+      <div class="rb-dir-dentro">
+        <h2>{p.llamadaTitulo}</h2>
+        {p.llamadaTexto && <p>{p.llamadaTexto}</p>}
+        <a class="rb-boton rb-boton-terracota" href={wa.url} {...(wa.externo ? fuera : {})}>{p.llamadaBoton} <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  )}
 </BaseLayout>

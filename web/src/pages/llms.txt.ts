@@ -42,7 +42,7 @@ export const GET: APIRoute = async ({ site }) => {
     '## Secciones',
     `- [Directorio](${base}/directorio/): comercios, artesanos, artistas y asociaciones de Robledo de Chavela, también quienes no tienen local, con su contacto directo.`,
     `- [Agenda](${base}/agenda/): actividades de asociaciones, negocios, artistas y del municipio.`,
-    ...(hayDocumentales(c) ? [`- [Documentales](${base}/documentales/): piezas cortas sobre la gente, la historia y los lugares de Robledo.`] : []),
+    ...(hayDocumentales(c) ? [`- [${c.paginasSeccion.documentales.titulo}](${base}/audiovisuales/): piezas cortas sobre la gente, la historia y los lugares de Robledo.`] : []),
     ...descubreConContenido(c).map((t) => `- [${t.titulo}](${t.enlace || `${base}${urlDescubre(t)}/`})${t.descripcion ? `: ${t.descripcion}` : ''}`),
     ...(hayComerYDormir(c) ? [`- [Dónde comer y dormir](${base}/comer-y-dormir/): bares, restaurantes y alojamientos del pueblo.`] : []),
     `- [Qué hago](${base}/que-hacemos/): qué ofrece ${n.nombre} a vecinos, visitantes, negocios y asociaciones, y cómo participar.`,

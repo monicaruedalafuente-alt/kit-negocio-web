@@ -114,9 +114,14 @@ h1, h2, h3, .rb-marca-nombre { font-family: var(--rb-serifa); font-weight: 400; 
 .rb-tarjeta > * { position: relative; }
 a.rb-tarjeta { text-decoration: none; transition: transform .2s ease; }
 a.rb-tarjeta:hover { transform: translateY(-3px); }
-a.rb-tarjeta:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+a.rb-tarjeta:hover h3, a.rb-tarjeta:hover h2 { text-decoration: underline; text-underline-offset: 4px; }
 .rb-icono { width: 4rem; height: 4rem; border-radius: 50%; background: var(--rb-bosque); display: grid; place-items: center; margin-bottom: .75rem; color: #fff; }
-.rb-tarjeta h3 { color: #fff; font-size: 1.35rem; margin: 0; }
+.rb-tarjeta h3, .rb-tarjeta h2 { color: #fff; font-size: 1.35rem; margin: 0; }
+.rb-tarjeta .rb-tarjeta-nota { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
+.rb-descubre-mas { margin: 0; text-align: center; }
+@media (min-width: 60rem) { .rb-descubre-mas { grid-column: 2; } }
+/* Página /descubre: solo las tarjetas, a todo el ancho */
+.rb-descubre.rb-descubre-pagina { display: block; padding: 0; background: none; max-width: none; margin: 0; width: 100%; }
 .rb-tarjeta p { font-size: .95rem; margin: .5rem 0 0; opacity: .9; }
 
 /* ---------- Directorio y Agenda ---------- */
@@ -301,6 +306,7 @@ a.rb-tarjeta:hover h3 { text-decoration: underline; text-underline-offset: 4px; 
 /* ---------- Quiénes somos ---------- */
 .rb-sobre { background: var(--rb-blanco); padding: 4rem 1.5rem; text-align: center; }
 .rb-sobre-dentro { max-width: 46rem; margin: 0 auto; }
+.rb-sobre-foto { display: block; width: 10rem; height: 10rem; border-radius: 50%; object-fit: cover; margin: 0 auto 1.5rem; border: 4px solid var(--rb-beige); }
 .rb-sobre .rb-antetitulo { color: var(--rb-terracota); justify-content: center; margin: 0 0 .5rem; }
 .rb-sobre .rb-antetitulo::after { display: none; }
 .rb-sobre h2 { font-size: clamp(2rem, 4.5vw, 2.8rem); color: var(--rb-bosque); margin: 0 0 1rem; }

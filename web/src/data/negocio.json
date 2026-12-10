@@ -2,7 +2,7 @@
   "esEjemplo": false,
   "negocio": {
     "nombre": "Robledo Online",
-    "descripcion": "Medio digital independiente de Robledo de Chavela: documentales, directorio local, agenda, patrimonio, gente y naturaleza.",
+    "descripcion": "Medio digital independiente de Robledo de Chavela: audiovisuales, directorio local, agenda, patrimonio, gente y naturaleza.",
     "tipoNegocio": "LocalBusiness",
     "telefono": "",
     "email": "",
@@ -31,6 +31,8 @@
   "sobre": {
     "mostrar": false,
     "titulo": "Quién soy",
+    "imagen": "",
+    "alt": "",
     "texto": "Somos un estudio pequeño de jardinería. Trabajamos en persona, vamos a ver tu espacio y proponemos solo lo que de verdad necesita.",
     "puntos": [
       "Ciclo formativo en jardinería y floristería",
@@ -90,7 +92,7 @@
   },
   "buscadores": {
     "titulo": "Robledo Online | Personas, historias y lugares de Robledo de Chavela",
-    "descripcion": "Documentales, directorio local, agenda, patrimonio y naturaleza de Robledo de Chavela, en la Sierra Oeste de Madrid. Un medio digital independiente.",
+    "descripcion": "Audiovisuales, directorio local, agenda, patrimonio y naturaleza de Robledo de Chavela, en la Sierra Oeste de Madrid. Un medio digital independiente.",
     "publicarLlmsTxt": true,
     "searchConsole": "",
     "ga4": "",
@@ -146,10 +148,10 @@
   "paginas": [],
   "textos": {
     "documentales": {
-      "titulo": "Últimos documentales",
+      "titulo": "Últimos audiovisuales",
       "texto": "",
       "nota": "Próximamente",
-      "textoBoton": "Todos los documentales"
+      "textoBoton": "Todos los audiovisuales"
     },
     "descubre": {
       "titulo": "Descubre Robledo",
@@ -174,6 +176,32 @@
       "texto": "Tu historia, tu negocio, tu apoyo también hacen Robledo Online.",
       "nota": "",
       "textoBoton": "Súmate al proyecto"
+    }
+  },
+  "paginasSeccion": {
+    "documentales": {
+      "mostrar": true,
+      "titulo": "Audiovisuales",
+      "subtitulo": "de Robledo de Chavela",
+      "intro": "Historia, leyendas, gente y lugares del pueblo, contados en vídeo.",
+      "seoDescripcion": "Audiovisuales sobre la historia, las leyendas, la gente y los lugares de Robledo de Chavela, en la Sierra Oeste de Madrid.",
+      "vacioTitulo": "Próximamente",
+      "vacioTexto": "Estoy preparando los primeros audiovisuales sobre Robledo de Chavela: su historia, sus leyendas y su gente.",
+      "llamadaTitulo": "¿Conoces una historia de Robledo?",
+      "llamadaTexto": "Una leyenda, un oficio, un lugar o una persona que merezca contarse en vídeo. Cuéntamela.",
+      "llamadaBoton": "Proponer una historia"
+    },
+    "descubre": {
+      "mostrar": true,
+      "titulo": "Descubre Robledo",
+      "subtitulo": "de Chavela",
+      "intro": "Historia y patrimonio, gente, lugares y naturaleza, deporte y cultura del pueblo.",
+      "seoDescripcion": "Historia y patrimonio, gente, lugares y naturaleza, deporte y cultura de Robledo de Chavela, en la Sierra Oeste de Madrid.",
+      "vacioTitulo": "En preparación",
+      "vacioTexto": "Estoy reuniendo las primeras historias de esta sección, contrastadas y con sus fuentes.",
+      "llamadaTitulo": "¿Conoces una historia de Robledo?",
+      "llamadaTexto": "Un lugar, una persona, una leyenda o un recuerdo que deba contarse. Escríbeme.",
+      "llamadaBoton": "Proponer una historia"
     }
   },
   "documentales": [],
@@ -201,6 +229,15 @@
       "titulo": "Lugares y naturaleza",
       "descripcion": "",
       "icono": "naturaleza",
+      "imagen": "",
+      "alt": "",
+      "enlace": ""
+    },
+    {
+      "orden": 4,
+      "titulo": "Deporte y cultura",
+      "descripcion": "",
+      "icono": "deporte",
       "imagen": "",
       "alt": "",
       "enlace": ""

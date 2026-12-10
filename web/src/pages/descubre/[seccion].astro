@@ -1,11 +1,12 @@
 ---
 // Una página por tarjeta de «Descubre Robledo» (/descubre/historia-y-patrimonio, /descubre/gente-de-robledo…).
 // El contenido son las entradas del blog cuya categoría se llama igual que la tarjeta: así se escribe con el editor
-// del blog (fotos, galerías, fuentes) y no hace falta otro tipo de documento. Si la tarjeta lleva un enlace propio
+// del blog (fotos, galerías, fuentes) y no hace falta otro tipo de documento. Los textos de «vacía» y de la llamada
+// final salen del panel: 3. Descubre Robledo → Página /descubre. Si la tarjeta lleva un enlace propio
 // en el panel, no se crea página. No se inventa ningún dato: sin entradas, se dice que está en preparación.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
-  getContenido, entradasOrdenadas, slugEtiqueta, slugDescubre, urlDescubre, enlaceWhatsapp, type TarjetaDescubre,
+  getContenido, entradasOrdenadas, slugEtiqueta, slugDescubre, urlDescubre, enlaceWhatsapp, tarjetasDescubreVisibles, type TarjetaDescubre,
 } from '../../lib/contenido';
 
 export async function getStaticPaths() {
@@ -17,9 +18,10 @@ export async function getStaticPaths() {
 
 const { tarjeta } = Astro.props as { tarjeta: TarjetaDescubre };
 const c = await getContenido();
+const p = c.paginasSeccion.descubre;
 const slug = slugDescubre(tarjeta);
 const entradas = c.blog.mostrar ? entradasOrdenadas(c).filter((e) => slugEtiqueta(e.categoria) === slug) : [];
-const otras = [...c.descubre].sort((a, b) => a.orden - b.orden).filter((t) => slugDescubre(t) !== slug);
+const otras = tarjetasDescubreVisibles(c).filter((t) => slugDescubre(t) !== slug);
 const wa = enlaceWhatsapp(c, 'historia');
 const fuera = { target: '_blank', rel: 'noopener noreferrer' };
 const fecha = (f: string) => new Date(f).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -34,7 +36,7 @@ const descripcion = tarjeta.descripcion || `${tarjeta.titulo} de Robledo de Chav
 >
   <section class="rb-ag-banner rb-desc-banner" style={tarjeta.imagen ? `--rb-fondo:url('${tarjeta.imagen}')` : undefined}>
     <div class="rb-dir-dentro">
-      <p class="rb-desc-miga"><a href="/#descubre">Descubre Robledo</a></p>
+      <p class="rb-desc-miga"><a href="/descubre">{p.titulo}</a></p>
       <h1>{tarjeta.titulo}{!/robledo/i.test(tarjeta.titulo) && <span>de Robledo de Chavela</span>}</h1>
       {tarjeta.descripcion && <p class="rb-dir-intro">{tarjeta.descripcion}</p>}
     </div>
@@ -56,8 +58,8 @@ const descripcion = tarjeta.descripcion || `${tarjeta.titulo} de Robledo de Chav
       </ul>
     ) : (
       <div class="rb-docs-vacio">
-        <h2>En preparación</h2>
-        <p>Estoy reuniendo las primeras historias de esta sección, contrastadas y con sus fuentes.</p>
+        {p.vacioTitulo && <h2>{p.vacioTitulo}</h2>}
+        {p.vacioTexto && <p>{p.vacioTexto}</p>}
       </div>
     )}
 
@@ -71,11 +73,13 @@ const descripcion = tarjeta.descripcion || `${tarjeta.titulo} de Robledo de Chav
     )}
   </div>
 
-  <section class="rb-dir-aparece">
-    <div class="rb-dir-dentro">
-      <h2>¿Conoces una historia de Robledo?</h2>
-      <p>Un lugar, una persona, una leyenda o un recuerdo que deba contarse. Escríbeme.</p>
-      <a class="rb-boton rb-boton-terracota" href={wa.url} {...(wa.externo ? fuera : {})}>Proponer una historia <span aria-hidden="true">→</span></a>
-    </div>
-  </section>
+  {p.llamadaTitulo && (
+    <section class="rb-dir-aparece">
+      <div class="rb-dir-dentro">
+        <h2>{p.llamadaTitulo}</h2>
+        {p.llamadaTexto && <p>{p.llamadaTexto}</p>}
+        <a class="rb-boton rb-boton-terracota" href={wa.url} {...(wa.externo ? fuera : {})}>{p.llamadaBoton} <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  )}
 </BaseLayout>

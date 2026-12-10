@@ -84,6 +84,7 @@ d.blog.entradas.forEach((e) => {
 
 // Robledo Online: textos de cada sección y contenido de las secciones de la portada
 Object.entries(d.textos ?? {}).forEach(([clave, t]) => docs.push({ _id: `textos-${clave}`, _type: 'textosSeccion', ...t }));
+Object.entries(d.paginasSeccion ?? {}).forEach(([clave, p]) => docs.push({ _id: `pagina-seccion-${clave}`, _type: 'paginaSeccion', ...p }));
 (d.descubre ?? []).forEach((x, i) => {
   const { imagen, alt, enlace, ...resto } = x; // las fotos se suben desde el panel
   docs.push({ _id: `descubre-${i + 1}`, _type: 'tarjetaDescubre', ...resto, ...(enlace && { enlace }) });

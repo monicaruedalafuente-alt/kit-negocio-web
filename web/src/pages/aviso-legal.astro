@@ -1,5 +1,5 @@
 ---
-// Aviso legal de Robledo Online (medio digital con directorio, agenda y documentales).
+// Aviso legal de Robledo Online (medio digital con directorio, agenda y audiovisuales).
 // Borrador de partida: identifica lo que pide la LSSI, no certifica cumplimiento. Que lo revise una persona experta.
 // Los datos del titular salen de Sanity → «Datos legales». Si siguen como [PENDIENTE], se avisa al compilar.
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -19,7 +19,7 @@ if (pendiente) console.warn('\n⚠ Aviso legal: faltan titular, NIF o domicilio 
     <p><strong>Email:</strong> <a href={`mailto:${negocio.email}`}>{negocio.email}</a></p>
 
     <h2>Qué es {negocio.nombre}</h2>
-    <p>{negocio.nombre} es un medio digital independiente sobre Robledo de Chavela (Madrid). Reúne un directorio de negocios, artesanos, artistas y asociaciones, una agenda de actividades, documentales y contenidos sobre la historia, la gente y la naturaleza del municipio. No es una web del Ayuntamiento ni de ninguna administración pública.</p>
+    <p>{negocio.nombre} es un medio digital independiente sobre Robledo de Chavela (Madrid). Reúne un directorio de negocios, artesanos, artistas y asociaciones, una agenda de actividades, audiovisuales y contenidos sobre la historia, la gente y la naturaleza del municipio. No es una web del Ayuntamiento ni de ninguna administración pública.</p>
 
     <h2>Información del directorio y de la agenda</h2>
     <p>Las fichas del directorio se publican con el permiso de cada persona o entidad, con los datos que ella misma me facilita. Los eventos de la agenda los envían sus organizadores o proceden de fuentes públicas que indico en cada evento. Reviso la información antes de publicarla, pero los horarios, precios y condiciones pueden cambiar: confírmalos siempre con quien organiza o con el negocio.</p>

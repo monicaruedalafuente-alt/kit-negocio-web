@@ -1,8 +1,8 @@
 ---
 // Cabecera de Robledo Online según la maqueta: marca con lema, raya vertical y menú.
-// «Documentales» y «Descubre Robledo» llevan submenú (flecha ⌄) solo si tienen más de una opción.
+// «Audiovisuales» (o el nombre que tenga en el panel) y «Descubre Robledo» llevan submenú (flecha ⌄) solo si tienen más de una opción.
 // Los submenús salen de los datos reales (tarjetas de «Descubre» y canal de YouTube): no se inventan apartados.
-import { getContenido, urlDescubre, descubreConContenido, hayDocumentales, hayComerYDormir } from '../lib/contenido';
+import { getContenido, urlDescubre, tarjetasDescubreVisibles, mostrarDocumentales, mostrarDescubre, hayComerYDormir } from '../lib/contenido';
 const c = await getContenido();
 const { pathname } = Astro.url;
 const esInicio = pathname === '/';
@@ -10,22 +10,24 @@ const [primera, ...resto] = c.negocio.nombre.split(' ');
 
 type Enlace = { url: string; texto: string; externo?: boolean; hijos?: Enlace[] };
 
+// El nombre de la sección sale del panel (2. Audiovisuales → Página /audiovisuales → Título)
+const nombreDocs = c.paginasSeccion.documentales.titulo;
 const hijosDocumentales: Enlace[] = [
-  { url: '/documentales', texto: 'Todos los documentales' },
+  { url: '/audiovisuales', texto: c.textos.documentales.textoBoton || `Todos los ${nombreDocs.toLowerCase()}` },
   ...(c.negocio.youtube ? [{ url: c.negocio.youtube, texto: 'Canal de YouTube', externo: true }] : []),
 ];
-// Solo las secciones que ya tienen contenido (las vacías no se anuncian)
-const hijosDescubre: Enlace[] = descubreConContenido(c)
+// Secciones con contenido; o todas, si en el panel la página /descubre se muestra aunque esté vacía
+const hijosDescubre: Enlace[] = tarjetasDescubreVisibles(c)
   .map((x) => ({ url: urlDescubre(x), texto: x.titulo }))
   // Página fija para visitantes (sale de las fichas de Hostelería y Alojamiento del directorio)
   .concat(hayComerYDormir(c) ? [{ url: '/comer-y-dormir', texto: 'Dónde comer y dormir' }] : []);
-const hayDescubre = descubreConContenido(c).length > 0;
+const hayDescubre = mostrarDescubre(c);
 
 const enlaces: Enlace[] = [
   { url: '/', texto: 'Inicio' },
-  ...(hayDocumentales(c) ? [{ url: '/documentales', texto: 'Documentales', hijos: hijosDocumentales }] : []),
+  ...(mostrarDocumentales(c) ? [{ url: '/audiovisuales', texto: nombreDocs, hijos: hijosDocumentales }] : []),
   // Si no hay secciones con contenido pero sí «Dónde comer y dormir», el menú enlaza directo a esa página
-  ...(hayDescubre ? [{ url: '/#descubre', texto: 'Descubre Robledo', hijos: hijosDescubre }]
+  ...(hayDescubre ? [{ url: '/descubre', texto: c.paginasSeccion.descubre.titulo, hijos: hijosDescubre }]
     : hijosDescubre.length > 0 ? [hijosDescubre[0]] : []),
   { url: '/directorio', texto: 'Directorio' },
   { url: '/agenda', texto: 'Agenda' },
@@ -35,7 +37,7 @@ const enlaces: Enlace[] = [
   { url: '/#colabora', texto: 'Colabora' },
 ];
 const ruta = pathname.replace(/\/$/, '');
-const actual = (url: string) => url === ruta || (url === '/' && esInicio) || (url === '/#descubre' && (ruta.startsWith('/descubre/') || ruta === '/comer-y-dormir'));
+const actual = (url: string) => url === ruta || (url === '/' && esInicio) || (url === '/descubre' && (ruta.startsWith('/descubre/') || ruta === '/comer-y-dormir'));
 const externo = (e: Enlace) => (e.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 ---
 <header class:list={['rb-cabecera', { 'rb-cabecera-sobre': esInicio }]}>
