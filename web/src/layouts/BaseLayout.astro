@@ -51,6 +51,7 @@ const pixel = valido(c.buscadores.metaPixel, /^\d{8,20}$/);
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
     {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonica} />
     {c.blog.mostrar && <link rel="alternate" type="application/rss+xml" title={`${c.negocio.nombre} — ${c.blog.titulo}`} href={new URL('/rss.xml', Astro.site).href} />}
     <meta property="og:type" content={tipo} />

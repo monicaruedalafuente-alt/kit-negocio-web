@@ -9,6 +9,17 @@ import {
   precioProducto,
   urlProducto,
   paginasPublicas,
+  hayDocumentales,
+  hayComerYDormir,
+  descubreConContenido,
+  urlDescubre,
+  eventosVigentes,
+  idEvento,
+  diaMadrid,
+  horaMadrid,
+  telefonoLegible,
+  FAMILIAS_DIRECTORIO,
+  nombresTipoDirectorio,
 } from '../lib/contenido';
 
 export const GET: APIRoute = async ({ site }) => {
@@ -19,35 +30,51 @@ export const GET: APIRoute = async ({ site }) => {
 
   const base = (site ?? new URL('https://ejemplo.netlify.app')).origin;
   const n = c.negocio;
+  // Formato recomendado por llmstxt.org: título (H1), resumen en cita, párrafo breve y secciones (H2) con listas
+  // de enlaces «- [nombre](url): nota». Solo se anuncian las secciones que ya tienen contenido.
+  const fechaLarga = (f: string) => new Date(`${diaMadrid(f)}T12:00:00Z`).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const lineas: string[] = [
     `# ${n.nombre}`,
     '',
     ...(n.descripcion ? [`> ${n.descripcion}`, ''] : []),
-    '## Datos del negocio',
-    `- Web: ${base}/`,
-    ...(n.zona ? [`- Zona de servicio: ${n.zona}`] : []),
-    ...(n.horario ? [`- Horario: ${n.horario}`] : []),
-    ...(n.telefono ? [`- Teléfono: ${n.telefono}`] : []),
-    ...(n.email ? [`- Email: ${n.email}`] : []),
+    ...(c.sobre.mostrar && c.sobre.texto ? [c.sobre.texto, ''] : []),
+    ...(n.zona ? [`Zona: ${n.zona}. Proyecto independiente, no institucional.`, ''] : []),
+    '## Secciones',
+    `- [Directorio](${base}/directorio/): comercios, artesanos, artistas y asociaciones de Robledo de Chavela, también quienes no tienen local, con su contacto directo.`,
+    `- [Agenda](${base}/agenda/): actividades de asociaciones, negocios, artistas y del municipio.`,
+    ...(hayDocumentales(c) ? [`- [Documentales](${base}/documentales/): piezas cortas sobre la gente, la historia y los lugares de Robledo.`] : []),
+    ...descubreConContenido(c).map((t) => `- [${t.titulo}](${t.enlace || `${base}${urlDescubre(t)}/`})${t.descripcion ? `: ${t.descripcion}` : ''}`),
+    ...(hayComerYDormir(c) ? [`- [Dónde comer y dormir](${base}/comer-y-dormir/): bares, restaurantes y alojamientos del pueblo.`] : []),
+    `- [Qué hago](${base}/que-hacemos/): qué ofrece ${n.nombre} a vecinos, visitantes, negocios y asociaciones, y cómo participar.`,
     '',
   ];
 
-  if (c.servicios.length > 0) {
-    lineas.push('## Servicios');
-    for (const s of c.servicios) {
-      const precio = s.precio ? ` (${s.precio})` : '';
-      const desc = s.descripcion ? `: ${s.descripcion}` : '';
-      lineas.push(`- **${s.nombre}**${precio}${desc}`);
+  const eventos = eventosVigentes(c);
+  if (eventos.length > 0) {
+    lineas.push('## Próximos eventos');
+    for (const e of eventos.slice(0, 20)) {
+      const hora = horaMadrid(e.fecha);
+      const datos = [fechaLarga(e.fecha) + (hora ? `, ${hora}` : ''), e.lugar, e.organiza && `organiza ${e.organiza}`].filter(Boolean).join(' · ');
+      lineas.push(`- [${e.titulo}](${base}/agenda/#ev-${idEvento(e)}): ${datos}`);
     }
     lineas.push('');
   }
 
-  if (c.sobre.mostrar && (c.sobre.texto || c.sobre.puntos.length > 0)) {
-    lineas.push(`## ${c.sobre.titulo || 'Quiénes somos'}`);
-    if (c.sobre.texto) lineas.push(c.sobre.texto);
-    for (const p of c.sobre.puntos) lineas.push(`- ${p}`);
+  if (c.directorio.length > 0) {
+    lineas.push('## Fichas del directorio');
+    for (const f of c.directorio) {
+      const familia = FAMILIAS_DIRECTORIO.find((x) => (x.tipos as readonly string[]).includes(f.tipo));
+      const tipo = nombresTipoDirectorio[f.tipo] || f.tipo;
+      lineas.push(`- [${f.nombre}](${base}/directorio/${familia ? `#${familia.clave}` : ''}): ${tipo}${f.descripcion ? `. ${f.descripcion}` : ''}`);
+    }
     lineas.push('');
   }
+
+  lineas.push('## Contacto');
+  if (n.whatsapp) lineas.push(`- [WhatsApp](https://wa.me/${n.whatsapp}): la forma más rápida de contactar${c.portada.horarioMensajes ? ` (${c.portada.horarioMensajes.replace(/^Respondo por WhatsApp /, '')})` : ''}.`);
+  if (n.email) lineas.push(`- [Email](mailto:${n.email}): ${n.email}`);
+  if (n.telefono) lineas.push(`- [Teléfono](tel:${n.telefono.replace(/[^\d+]/g, '')}): ${telefonoLegible(n.telefono)}`);
+  lineas.push(`- [Formulario de contacto](${base}/#contacto)`, '');
 
   if (c.resenas.mostrar && (c.resenas.perfiles.length > 0 || c.resenas.lista.length > 0)) {
     lineas.push(`## ${c.resenas.titulo || 'Reseñas y perfiles verificados'}`);
@@ -106,6 +133,8 @@ export const GET: APIRoute = async ({ site }) => {
     }
     lineas.push('');
   }
+
+  lineas.push('## Optional', `- [Aviso legal](${base}/aviso-legal/)`, `- [Política de privacidad](${base}/privacidad/)`, '');
 
   return new Response(lineas.join('\n'), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },

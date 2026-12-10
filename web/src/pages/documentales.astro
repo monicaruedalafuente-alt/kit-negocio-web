@@ -3,7 +3,7 @@
 // Los documentales se crean en Sanity (Documental). No se inventan títulos, duraciones ni miniaturas:
 // si aún no hay ninguno, se dice «Próximamente» y se invita a proponer historias.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getContenido, documentalDestacado, enlaceWhatsapp, type Documental } from '../lib/contenido';
+import { getContenido, documentalDestacado, enlaceWhatsapp, hayDocumentales, type Documental } from '../lib/contenido';
 
 const c = await getContenido();
 
@@ -36,6 +36,7 @@ const videos = todos.filter((d) => d.titulo && d.imagen && d.fecha).map((d: Docu
 <BaseLayout
   titulo={`Documentales sobre Robledo de Chavela | ${c.negocio.nombre}`}
   descripcion="Documentales sobre la historia, las leyendas, la gente y los lugares de Robledo de Chavela, en la Sierra Oeste de Madrid."
+  noindex={!hayDocumentales(c)}
 >
   {videos.length > 0 && (
     <script slot="head" type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': videos })} />
@@ -95,7 +96,7 @@ const videos = todos.filter((d) => d.titulo && d.imagen && d.fecha).map((d: Docu
     {todos.length === 0 && (
       <div class="rb-docs-vacio">
         <h2>Próximamente</h2>
-        <p>Estamos preparando los primeros documentales sobre Robledo de Chavela: su historia, sus leyendas y su gente.</p>
+        <p>Estoy preparando los primeros documentales sobre Robledo de Chavela: su historia, sus leyendas y su gente.</p>
         {youtube && <a class="rb-boton rb-boton-terracota" href={youtube} {...fuera}>Suscríbete al canal de YouTube <span aria-hidden="true">→</span></a>}
       </div>
     )}

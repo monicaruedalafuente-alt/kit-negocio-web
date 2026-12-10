@@ -84,6 +84,7 @@ const horario = c.portada.horarioMensajes;
   titulo={`Agenda de Robledo de Chavela | ${c.negocio.nombre}`}
   descripcion="Qué pasa en Robledo de Chavela: actividades de asociaciones, negocios, artistas y del municipio, en un solo sitio."
 >
+  <link slot="head" rel="preload" as="image" href="/img/sierra.svg" fetchpriority="high" />
   {datosEventos.length > 0 && (
     <script slot="head" type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': datosEventos })} />
   )}
@@ -155,7 +156,7 @@ const horario = c.portada.horarioMensajes;
                 )}
                 {e.descripcion && <p>{e.descripcion}</p>}
                 <p class="rb-ag-acciones">
-                  {e.enlace && <a href={e.enlace} target="_blank" rel="noopener noreferrer">Más información</a>}
+                  {e.enlace && <a href={e.enlace} target="_blank" rel="noopener noreferrer">Más información<span class="oculto"> sobre «{e.titulo}»</span></a>}
                   <span class="rb-ag-guardar">
                     <span>Añadir a mi calendario:</span>
                     <a href={enlaceGoogleCalendar(e)} target="_blank" rel="noopener noreferrer">Google</a>

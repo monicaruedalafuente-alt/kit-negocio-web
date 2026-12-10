@@ -224,6 +224,16 @@ export function enlaceWhatsapp(c: Contenido, mensaje: keyof typeof MENSAJES_WHAT
 export const slugDescubre = (t: TarjetaDescubre) => slugEtiqueta(t.titulo);
 export const urlDescubre = (t: TarjetaDescubre) => t.enlace || `/descubre/${slugDescubre(t)}`;
 
+// Lo que aún no tiene contenido no se enseña en menús ni en la portada (decisión de Mónica, 09/12/2026).
+// Las páginas siguen existiendo, para no romper enlaces; solo dejan de anunciarse.
+export const hayDocumentales = (c: Contenido) => c.documentales.length > 0;
+export const hayComerYDormir = (c: Contenido) => c.directorio.some((x) => x.tipo === 'hosteleria' || x.tipo === 'alojamiento');
+export function descubreConContenido(c: Contenido): TarjetaDescubre[] {
+  return [...c.descubre]
+    .sort((a, b) => a.orden - b.orden)
+    .filter((t) => Boolean(t.enlace) || (c.blog.mostrar && c.blog.entradas.some((e) => slugEtiqueta(e.categoria) === slugDescubre(t))));
+}
+
 // Tipos de evento de la agenda (mismo orden y valores que en studio/schemas/index.ts)
 export const CATEGORIAS_EVENTO = [
   { valor: 'cultura', nombre: 'Cultura' },
@@ -266,9 +276,17 @@ const diaSinGuiones = (f: string) => f.replace(/-/g, '');
 const diaSiguiente = (f: string) => { const d = new Date(`${f}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
 function rangoCalendario(e: Evento): [string, string] {
   if (soloDia(e.fecha)) return [diaSinGuiones(e.fecha), diaSinGuiones(diaSiguiente(e.fin && soloDia(e.fin) ? e.fin : e.fecha))];
-  return [utc(e.fecha), utc(e.fin || e.fecha)];
+  // Sin hora de fin, 1 hora por defecto (como hace Google Calendar), para que no salga un evento de 0 minutos
+  const fin = e.fin || new Date(new Date(e.fecha).getTime() + 60 * 60 * 1000).toISOString();
+  return [utc(e.fecha), utc(fin)];
 }
 const textoDetalles = (e: Evento) => [e.descripcion, e.organiza && `Organiza: ${e.organiza}`, e.enlace].filter(Boolean).join('\n\n');
+
+// Teléfono español fácil de leer: «+34650350405» → «+34 650 35 04 05». Si no es un número español de 9 cifras, se deja como está.
+export function telefonoLegible(tel: string): string {
+  const m = tel.replace(/[^\d+]/g, '').match(/^(\+34|0034)?(\d{3})(\d{2})(\d{2})(\d{2})$/);
+  return m ? `${m[1] ? '+34 ' : ''}${m[2]} ${m[3]} ${m[4]} ${m[5]}` : tel;
+}
 
 // Enlace para guardar el evento en Google Calendar (sin cuenta ni cookies en nuestra web)
 export function enlaceGoogleCalendar(e: Evento): string {
@@ -298,7 +316,7 @@ export function icsEvento(e: Evento, dominio: string): string {
     `UID:${idEvento(e)}@${dominio}`,
     `DTSTAMP:${utc(new Date().toISOString())}`,
     todoElDia ? `DTSTART;VALUE=DATE:${ini}` : `DTSTART:${ini}`,
-    ...(todoElDia ? [`DTEND;VALUE=DATE:${fin}`] : e.fin ? [`DTEND:${fin}`] : []),
+    todoElDia ? `DTEND;VALUE=DATE:${fin}` : `DTEND:${fin}`,
     `SUMMARY:${escaparIcs(e.titulo)}`,
     ...(e.lugar ? [`LOCATION:${escaparIcs(e.lugar)}`] : []),
     ...(textoDetalles(e) ? [`DESCRIPTION:${escaparIcs(textoDetalles(e))}`] : []),

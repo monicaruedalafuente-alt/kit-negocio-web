@@ -2,7 +2,7 @@
 // Cabecera de Robledo Online según la maqueta: marca con lema, raya vertical y menú.
 // «Documentales» y «Descubre Robledo» llevan submenú (flecha ⌄) solo si tienen más de una opción.
 // Los submenús salen de los datos reales (tarjetas de «Descubre» y canal de YouTube): no se inventan apartados.
-import { getContenido, urlDescubre } from '../lib/contenido';
+import { getContenido, urlDescubre, descubreConContenido, hayDocumentales, hayComerYDormir } from '../lib/contenido';
 const c = await getContenido();
 const { pathname } = Astro.url;
 const esInicio = pathname === '/';
@@ -14,21 +14,24 @@ const hijosDocumentales: Enlace[] = [
   { url: '/documentales', texto: 'Todos los documentales' },
   ...(c.negocio.youtube ? [{ url: c.negocio.youtube, texto: 'Canal de YouTube', externo: true }] : []),
 ];
-const hijosDescubre: Enlace[] = [...c.descubre]
-  .sort((a, b) => a.orden - b.orden)
+// Solo las secciones que ya tienen contenido (las vacías no se anuncian)
+const hijosDescubre: Enlace[] = descubreConContenido(c)
   .map((x) => ({ url: urlDescubre(x), texto: x.titulo }))
   // Página fija para visitantes (sale de las fichas de Hostelería y Alojamiento del directorio)
-  .concat({ url: '/comer-y-dormir', texto: 'Dónde comer y dormir' });
+  .concat(hayComerYDormir(c) ? [{ url: '/comer-y-dormir', texto: 'Dónde comer y dormir' }] : []);
+const hayDescubre = descubreConContenido(c).length > 0;
 
 const enlaces: Enlace[] = [
   { url: '/', texto: 'Inicio' },
-  { url: '/documentales', texto: 'Documentales', hijos: hijosDocumentales },
-  { url: '/#descubre', texto: 'Descubre Robledo', hijos: hijosDescubre },
+  ...(hayDocumentales(c) ? [{ url: '/documentales', texto: 'Documentales', hijos: hijosDocumentales }] : []),
+  // Si no hay secciones con contenido pero sí «Dónde comer y dormir», el menú enlaza directo a esa página
+  ...(hayDescubre ? [{ url: '/#descubre', texto: 'Descubre Robledo', hijos: hijosDescubre }]
+    : hijosDescubre.length > 0 ? [hijosDescubre[0]] : []),
   { url: '/directorio', texto: 'Directorio' },
   { url: '/agenda', texto: 'Agenda' },
   // «Blog» solo aparece si está activado en el panel (Blog: ajustes y comentarios → Mostrar el blog)
   ...(c.blog.mostrar ? [{ url: '/blog', texto: c.blog.titulo || 'Blog' }] : []),
-  { url: '/que-hacemos', texto: 'Qué hacemos' },
+  { url: '/que-hacemos', texto: 'Qué hago' },
   { url: '/#colabora', texto: 'Colabora' },
 ];
 const ruta = pathname.replace(/\/$/, '');

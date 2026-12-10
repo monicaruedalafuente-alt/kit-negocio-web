@@ -34,7 +34,7 @@ const fecha = (f: string) => {
         <li>
           <a class={`rb-fam-${f.clave}`} href={`/directorio#${f.clave}`}>
             <span class="rb-dir-fam-icono"><IconoFamilia clave={f.clave} tamano={22} /></span>
-            <span><strong>{f.nombre}</strong><small>{f.n === 0 ? 'Muy pronto' : f.n === 1 ? '1 ficha' : `${f.n} fichas`}</small></span>
+            <span><strong>{f.nombre}</strong><small>{f.n === 0 ? 'Pide tu ficha' : f.n === 1 ? '1 ficha' : `${f.n} fichas`}</small></span>
           </a>
         </li>
       ))}

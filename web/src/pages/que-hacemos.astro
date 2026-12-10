@@ -1,22 +1,23 @@
 ---
-// «Qué hacemos»: explica qué es Robledo Online y sus servicios (MEMORIA.md, Negocio → Modelo).
+// «Qué hago»: explica qué es Robledo Online y sus servicios (MEMORIA.md, Negocio → Modelo).
 // Textos fijos en la página (no son campos de Sanity). Sin precios, sin cifras de audiencia y sin promesas de
 // resultados: no hay ningún dato confirmado. Los servicios de pago van todos en «Más adelante» (decisión de Mónica, 02/12/2026).
-// No promete lo que aún no hay: si no hay documentales publicados, la tarjeta dice «Próximamente» y no lleva enlace.
-// Lo que hace Mónica va en primera persona, como en «Quiénes somos». Debajo de los botones de WhatsApp sale el horario de la portada.
+// No promete lo que aún no hay: si no hay documentales o historias publicadas, la tarjeta explica el plan pero no lleva enlace.
+// Toda la web va en primera persona del singular (decisión de Mónica, 09/12/2026); el proyecto, en tercera. Debajo de los botones de WhatsApp sale el horario de la portada.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getContenido, enlaceWhatsapp } from '../lib/contenido';
+import { getContenido, enlaceWhatsapp, descubreConContenido } from '../lib/contenido';
 const c = await getContenido();
 const waFicha = enlaceWhatsapp(c, 'ficha');
 const waContacto = enlaceWhatsapp(c, 'contacto');
 const horario = c.portada.horarioMensajes;
 const hayDocumentales = c.documentales.length > 0;
+const hayDescubre = descubreConContenido(c).length > 0;
 const attrs = (e: { externo: boolean }) => (e.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 
 const paraTodos = [
-  { titulo: 'Documentales', etiqueta: hayDocumentales ? '' : 'Próximamente', texto: 'Piezas cortas, de 5 a 8 minutos, sobre la gente, la historia y los lugares de Robledo. Con investigación previa y cuidando a quien sale en ellas.', url: hayDocumentales ? '/documentales' : '', accion: 'Ver documentales' },
-  { titulo: 'Descubre Robledo', texto: 'Historia y patrimonio, gente del pueblo, lugares y naturaleza. Separamos lo documentado de la tradición oral y la leyenda.', url: '/#descubre', accion: 'Descubrir' },
-  { titulo: 'Directorio local', texto: 'Comercios, artesanos, artistas y asociaciones en un solo sitio, tengan o no local, con su contacto directo. Estamos empezando: ya puedes pedir tu ficha.', url: '/directorio', accion: 'Ver el directorio' },
+  { titulo: 'Documentales', etiqueta: '', texto: 'Piezas cortas, de 5 a 8 minutos, sobre la gente, la historia y los lugares de Robledo. Con investigación previa y cuidando a quien sale en ellas.', url: hayDocumentales ? '/documentales' : '', accion: 'Ver documentales' },
+  { titulo: 'Descubre Robledo', texto: 'Historia y patrimonio, gente del pueblo, lugares y naturaleza. Separo lo documentado de la tradición oral y la leyenda.', url: hayDescubre ? '/#descubre' : '', accion: 'Descubrir' },
+  { titulo: 'Directorio local', texto: 'Comercios, artesanos, artistas y asociaciones en un solo sitio, tengan o no local, con su contacto directo. Estoy empezando: ya puedes pedir tu ficha.', url: '/directorio', accion: 'Ver el directorio' },
   { titulo: 'Agenda', texto: 'Lo que pasa en Robledo, en un calendario fácil de mirar y sin el ruido de los grupos de WhatsApp.', url: '/agenda', accion: 'Ver la agenda' },
 ];
 
@@ -29,23 +30,23 @@ const masAdelante = ['Fichas destacadas en el directorio', 'Patrocinio de docume
 const compromisos = [
   'Toda publicidad o colaboración pagada se señala con claridad.',
   'El contenido y el interés del pueblo van por delante de los anuncios.',
-  'No inventamos datos, cifras ni testimonios. Si algo no se puede confirmar, lo decimos.',
+  'No invento datos, cifras ni testimonios. Si algo no se puede confirmar, lo digo.',
   'Nadie sale en una foto o un vídeo sin haber dado su permiso.',
 ];
 ---
 <BaseLayout
-  titulo={`Qué hacemos | ${c.negocio.nombre}`}
+  titulo={`Qué hago | ${c.negocio.nombre}`}
   descripcion="Documentales, directorio, agenda e historias de Robledo de Chavela. Qué hace Robledo Online por vecinos y visitantes, y cómo pueden participar negocios, artesanos, artistas y asociaciones."
 >
   <section class="rb-dir-cabecera">
     <div class="rb-dir-dentro">
       <p class="rb-antetitulo">Robledo Online</p>
-      <h1>Qué hacemos</h1>
-      <p class="rb-dir-intro">Somos un medio digital independiente de Robledo de Chavela. Contamos sus historias y reunimos en un solo sitio a su gente, sus negocios y lo que pasa cada día.</p>
+      <h1>Qué hago</h1>
+      <p class="rb-dir-intro">Robledo Online es un medio digital independiente de Robledo de Chavela. Cuento sus historias y reúno en un solo sitio a su gente, sus negocios y lo que pasa cada día.</p>
       <nav class="rb-dir-indice" aria-label="En esta página">
         <a href="#para-todos">Para vecinos y visitantes</a>
         <a href="#para-negocios">Para negocios y asociaciones</a>
-        <a href="#compromisos">Cómo trabajamos</a>
+        <a href="#compromisos">Cómo trabajo</a>
       </nav>
     </div>
   </section>
@@ -86,7 +87,7 @@ const compromisos = [
     </section>
 
     <section id="compromisos" class="rb-qh-bloque" aria-labelledby="tit-compromisos">
-      <h2 id="tit-compromisos" class="rb-docs-titulo">Cómo trabajamos</h2>
+      <h2 id="tit-compromisos" class="rb-docs-titulo">Cómo trabajo</h2>
       <ul class="rb-qh-compromisos">
         {compromisos.map((x) => <li>{x}</li>)}
       </ul>

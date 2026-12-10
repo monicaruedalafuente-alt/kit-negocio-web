@@ -30,7 +30,7 @@
   "servicios": [],
   "sobre": {
     "mostrar": false,
-    "titulo": "Quiénes somos",
+    "titulo": "Quién soy",
     "texto": "Somos un estudio pequeño de jardinería. Trabajamos en persona, vamos a ver tu espacio y proponemos solo lo que de verdad necesita.",
     "puntos": [
       "Ciclo formativo en jardinería y floristería",
@@ -49,7 +49,7 @@
   },
   "preguntas": [],
   "contacto": {
-    "texto": "¿Quieres aparecer en el directorio, proponer una historia o un evento, o colaborar con el proyecto? Escríbenos.",
+    "texto": "¿Quieres aparecer en el directorio, proponer una historia o un evento, o colaborar con el proyecto? Escríbeme.",
     "mostrarFormulario": true
   },
   "newsletter": {
@@ -61,7 +61,7 @@
   },
   "consultaWhatsapp": {
     "mostrar": false,
-    "titulo": "Escríbenos por WhatsApp",
+    "titulo": "Escríbeme por WhatsApp",
     "texto": "Déjanos tu nombre y tu consulta y se abrirá WhatsApp con el mensaje ya escrito.",
     "textoBoton": "Enviar por WhatsApp",
     "consentimiento": "Acepto que guardéis mis datos para atender mi consulta."
@@ -170,7 +170,7 @@
       "textoBoton": "Envía tu evento"
     },
     "colabora": {
-      "titulo": "Colabora con nosotros",
+      "titulo": "Colabora con el proyecto",
       "texto": "Tu historia, tu negocio, tu apoyo también hacen Robledo Online.",
       "nota": "",
       "textoBoton": "Súmate al proyecto"

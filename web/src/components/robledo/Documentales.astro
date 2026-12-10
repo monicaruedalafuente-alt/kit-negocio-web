@@ -1,13 +1,13 @@
 ---
-// Franja de últimos documentales (los 3 más recientes). Los huecos que falten se rellenan con la nota de la sección
-// («Próximamente»). No se inventan títulos ni duraciones. El botón lleva a la página /documentales.
+// Franja de últimos documentales (los 3 más recientes). Si no hay ninguno, la franja no sale (09/12/2026).
+// No se inventan títulos ni duraciones. El botón lleva a la página /documentales.
 import { getContenido } from '../../lib/contenido';
 const c = await getContenido();
 const t = c.textos.documentales;
 const lista = [...c.documentales].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 3);
-const huecos = t.nota ? Math.max(0, 3 - lista.length) : 0;
+const huecos = 0;
 ---
-<section id="documentales" class="rb-documentales" aria-labelledby="rb-doc-titulo">
+{lista.length > 0 && <section id="documentales" class="rb-documentales" aria-labelledby="rb-doc-titulo">
   <h2 id="rb-doc-titulo">{t.titulo}:</h2>
   <ul class="rb-doc-lista">
     {lista.map((d) => (
@@ -25,4 +25,4 @@ const huecos = t.nota ? Math.max(0, 3 - lista.length) : 0;
   <a class="rb-boton rb-boton-borde" href="/documentales">
     {t.textoBoton || 'Todos los documentales'} <span aria-hidden="true">→</span>
   </a>
-</section>
+</section>}

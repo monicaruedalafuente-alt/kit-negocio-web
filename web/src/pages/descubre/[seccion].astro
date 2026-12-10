@@ -30,11 +30,12 @@ const descripcion = tarjeta.descripcion || `${tarjeta.titulo} de Robledo de Chav
   descripcion={descripcion}
   imagen={tarjeta.imagen || undefined}
   imagenAlt={tarjeta.alt || undefined}
+  noindex={entradas.length === 0}
 >
   <section class="rb-ag-banner rb-desc-banner" style={tarjeta.imagen ? `--rb-fondo:url('${tarjeta.imagen}')` : undefined}>
     <div class="rb-dir-dentro">
       <p class="rb-desc-miga"><a href="/#descubre">Descubre Robledo</a></p>
-      <h1>{tarjeta.titulo}<span>de Robledo de Chavela</span></h1>
+      <h1>{tarjeta.titulo}{!/robledo/i.test(tarjeta.titulo) && <span>de Robledo de Chavela</span>}</h1>
       {tarjeta.descripcion && <p class="rb-dir-intro">{tarjeta.descripcion}</p>}
     </div>
   </section>
@@ -56,7 +57,7 @@ const descripcion = tarjeta.descripcion || `${tarjeta.titulo} de Robledo de Chav
     ) : (
       <div class="rb-docs-vacio">
         <h2>En preparación</h2>
-        <p>Estamos reuniendo las primeras historias de esta sección, contrastadas y con sus fuentes. Muy pronto estarán aquí.</p>
+        <p>Estoy reuniendo las primeras historias de esta sección, contrastadas y con sus fuentes.</p>
       </div>
     )}
 
@@ -73,7 +74,7 @@ const descripcion = tarjeta.descripcion || `${tarjeta.titulo} de Robledo de Chav
   <section class="rb-dir-aparece">
     <div class="rb-dir-dentro">
       <h2>¿Conoces una historia de Robledo?</h2>
-      <p>Un lugar, una persona, una leyenda o un recuerdo que deba contarse. Escríbenos.</p>
+      <p>Un lugar, una persona, una leyenda o un recuerdo que deba contarse. Escríbeme.</p>
       <a class="rb-boton rb-boton-terracota" href={wa.url} {...(wa.externo ? fuera : {})}>Proponer una historia <span aria-hidden="true">→</span></a>
     </div>
   </section>

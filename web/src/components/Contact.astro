@@ -1,5 +1,5 @@
 ---
-import { getContenido } from '../lib/contenido';
+import { getContenido, telefonoLegible } from '../lib/contenido';
 interface Props { asunto?: string; }
 const { asunto } = Astro.props;
 const c = await getContenido();
@@ -10,7 +10,7 @@ const { contacto, negocio } = c;
     <h2>Contacto</h2>
     <p>{contacto.texto}</p>
     <ul>
-      {negocio.telefono && <li>Teléfono: <a href={`tel:${negocio.telefono.replace(/\s/g, '')}`}>{negocio.telefono}</a></li>}
+      {negocio.telefono && <li>Teléfono: <a href={`tel:${negocio.telefono.replace(/[^\d+]/g, '')}`}>{telefonoLegible(negocio.telefono)}</a></li>}
       {negocio.email && <li>Email: <a href={`mailto:${negocio.email}`}>{negocio.email}</a></li>}
       {negocio.zona && <li>Zona: {negocio.zona}</li>}
     </ul>
@@ -22,7 +22,7 @@ const { contacto, negocio } = c;
         <label>Nombre <input name="nombre" required autocomplete="name" /></label>
         <label>Email <input type="email" name="email" required autocomplete="email" /></label>
         <label>Teléfono (opcional) <input type="tel" name="telefono" autocomplete="tel" /></label>
-        <label>¿En qué podemos ayudarte? <textarea name="mensaje" rows="4" required></textarea></label>
+        <label>¿En qué puedo ayudarte? <textarea name="mensaje" rows="4" required></textarea></label>
         <label class="check"><input type="checkbox" name="privacidad" required />
           <span>He leído la <a href="/privacidad">política de privacidad</a>.</span></label>
         <button class="boton" type="submit">Enviar consulta</button>

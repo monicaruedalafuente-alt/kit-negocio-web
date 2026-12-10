@@ -1,9 +1,9 @@
 ---
 // «Descubre Robledo»: textos de la sección y tarjetas (Historia y patrimonio, Gente, Lugares y naturaleza).
-import { getContenido, urlDescubre } from '../../lib/contenido';
+import { getContenido, urlDescubre, descubreConContenido } from '../../lib/contenido';
 const c = await getContenido();
 const t = c.textos.descubre;
-const tarjetas = [...c.descubre].sort((a, b) => a.orden - b.orden);
+const tarjetas = descubreConContenido(c); // solo las secciones con contenido
 const iconos: Record<string, string> = {
   patrimonio: '<path d="M6 21V9l-2-2V3h3v2h2V3h2v2h2V3h2v2h2V3h3v4l-2 2v12h-6v-5a2 2 0 0 0-4 0v5z" fill="currentColor"/>',
   gente: '<circle cx="8" cy="8" r="3" fill="currentColor"/><circle cx="16" cy="8" r="3" fill="currentColor"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6zM12.5 14.6A6 6 0 0 1 22 20h-7a7.9 7.9 0 0 0-2.5-5.4z" fill="currentColor"/>',

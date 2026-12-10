@@ -1,6 +1,6 @@
 ---
 // Una ficha del directorio (foto, nombre, etiquetas, descripción y contacto). Se usa en /directorio y en /comer-y-dormir.
-import { nombresTipoDirectorio, type FichaDirectorio } from '../../lib/contenido';
+import { nombresTipoDirectorio, telefonoLegible, type FichaDirectorio } from '../../lib/contenido';
 interface Props { ficha: FichaDirectorio; tipoPorDefecto?: string }
 const { ficha: x, tipoPorDefecto = '' } = Astro.props;
 const telefonoEnlace = (tel: string) => `tel:${tel.replace(/[^\d+]/g, '')}`;
@@ -16,7 +16,7 @@ const fuera = { target: '_blank', rel: 'noopener noreferrer' };
     </p>
     {x.descripcion && <p>{x.descripcion}</p>}
     <ul class="rb-dir-contacto">
-      {x.telefono && <li><a href={telefonoEnlace(x.telefono)}>{x.telefono}</a></li>}
+      {x.telefono && <li><a href={telefonoEnlace(x.telefono)}>{telefonoLegible(x.telefono)}</a></li>}
       {x.web && <li><a href={x.web} {...fuera}>Web</a></li>}
       {x.instagram && <li><a href={x.instagram} {...fuera}>Instagram</a></li>}
     </ul>

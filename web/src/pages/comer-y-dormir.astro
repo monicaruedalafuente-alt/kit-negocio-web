@@ -5,7 +5,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TarjetaFicha from '../components/robledo/TarjetaFicha.astro';
 import IconoFamilia from '../components/robledo/IconoFamilia.astro';
-import { getContenido, enlaceWhatsapp, COMER_Y_DORMIR } from '../lib/contenido';
+import { getContenido, enlaceWhatsapp, hayComerYDormir, COMER_Y_DORMIR } from '../lib/contenido';
 const c = await getContenido();
 const bloques = COMER_Y_DORMIR.map((b) => ({
   ...b,
@@ -19,12 +19,13 @@ const waAttrs = wa.externo ? { target: '_blank', rel: 'noopener noreferrer' } : 
 <BaseLayout
   titulo={`Dónde comer y dónde dormir en Robledo de Chavela | ${c.negocio.nombre}`}
   descripcion="Bares, restaurantes y alojamientos de Robledo de Chavela, con su contacto directo. Para quien viene de visita."
+  noindex={!hayComerYDormir(c)}
 >
   <section class="rb-dir-cabecera">
     <div class="rb-dir-dentro">
       <p class="rb-antetitulo">Si vienes de visita</p>
       <h1>Dónde comer y dónde dormir en Robledo</h1>
-      <p class="rb-dir-intro">Bares, restaurantes y alojamientos del pueblo, con su contacto directo. Solo salen quienes nos han dado permiso.</p>
+      <p class="rb-dir-intro">Bares, restaurantes y alojamientos del pueblo, con su contacto directo. Solo salen quienes me han dado permiso.</p>
     </div>
   </section>
 
@@ -37,7 +38,7 @@ const waAttrs = wa.externo ? { target: '_blank', rel: 'noopener noreferrer' } : 
       <section id={b.clave} class="rb-dir-grupo rb-fam-comercios" aria-labelledby={`tit-${b.clave}`}>
         <h2 id={`tit-${b.clave}`}>
           {b.titulo}
-          <small>{b.fichas.length === 0 ? 'Muy pronto' : b.fichas.length === 1 ? '1 sitio' : `${b.fichas.length} sitios`}</small>
+          <small>{b.fichas.length === 0 ? 'Aún sin fichas' : b.fichas.length === 1 ? '1 sitio' : `${b.fichas.length} sitios`}</small>
         </h2>
         <div class="rb-dir-fichas">
           {b.fichas.map((x) => <TarjetaFicha ficha={x} />)}

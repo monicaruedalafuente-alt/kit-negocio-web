@@ -22,7 +22,7 @@ const horario = c.portada.horarioMensajes;
 const wa = enlaceWhatsapp(c, 'ficha');
 const fuera = { target: '_blank', rel: 'noopener noreferrer' };
 const waAttrs = wa.externo ? fuera : {};
-const cuenta = (n: number) => (n === 0 ? 'Muy pronto' : n === 1 ? '1 ficha' : `${n} fichas`);
+const cuenta = (n: number) => (n === 0 ? 'Aún sin fichas' : n === 1 ? '1 ficha' : `${n} fichas`);
 ---
 <BaseLayout
   titulo={`Directorio local de Robledo de Chavela | ${c.negocio.nombre}`}
